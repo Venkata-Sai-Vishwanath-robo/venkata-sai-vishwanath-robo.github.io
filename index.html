@@ -14,84 +14,82 @@
 :root{
   --bg:#07070a;
   --ink:#f2ede5;
-  --ink2:rgba(242,237,229,.64);
-  --ink3:rgba(242,237,229,.38);
+  --ink2:rgba(242,237,229,.66);
+  --ink3:rgba(242,237,229,.4);
   --line:rgba(242,237,229,.09);
   --line2:rgba(242,237,229,.18);
   --cu:#ffa257;
-  --cu2:#ff7a2f;
   --cu-soft:rgba(255,162,87,.12);
-  --glass:rgba(13,12,15,.56);
+  --glass:rgba(13,12,15,.58);
   --serif:'Instrument Serif',Georgia,serif;
   --sans:'Geist',system-ui,-apple-system,sans-serif;
   --mono:'Geist Mono',ui-monospace,SFMono-Regular,monospace;
   --E:cubic-bezier(.16,1,.3,1);
-  --r:20px;
+  --r:18px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;overflow-x:hidden;-webkit-text-size-adjust:100%;}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.6;overflow:hidden;-webkit-font-smoothing:antialiased;}
 ::selection{background:var(--cu);color:#1a0f06;}
 a{color:inherit;}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+:focus-visible{outline:1px solid var(--cu);outline-offset:4px;border-radius:8px;}
 
-/* ── WEBGL STAGE ─────────────────────────────────── */
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;opacity:0;transition:opacity 1.6s ease;}
+/* ── STAGE LAYERS ─────────────────────────────────── */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;opacity:0;transition:opacity 1.8s ease;}
 #gl.ready{opacity:1;}
-.veil{position:fixed;inset:0;z-index:1;pointer-events:none;
-  background:
-    radial-gradient(120% 90% at 70% 40%,transparent 35%,rgba(7,7,10,.72) 100%),
-    linear-gradient(180deg,rgba(7,7,10,0) 70%,rgba(7,7,10,.5) 100%);}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(90% 80% at 50% 50%,transparent 40%,rgba(7,7,10,.78) 100%);}
 .grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");}
-.no-gl body{background:radial-gradient(80% 60% at 75% 30%,rgba(255,122,47,.16),transparent 60%),var(--bg);}
-main,nav,footer{position:relative;z-index:3;}
+.no-gl body{background:radial-gradient(60% 60% at 50% 50%,rgba(255,122,47,.16),transparent 70%),var(--bg);}
 
-/* ── CURSOR ──────────────────────────────────────── */
+/* ── CURSOR ───────────────────────────────────────── */
 #cur,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;display:none;}
 #cur{width:6px;height:6px;background:var(--ink);margin:-3px 0 0 -3px;}
 #ring{width:36px;height:36px;margin:-18px 0 0 -18px;border:1px solid var(--line2);
   transition:width .35s var(--E),height .35s var(--E),margin .35s var(--E),background .25s,border-color .25s;}
-.has-cursor,.has-cursor a{cursor:none;}
+.has-cursor,.has-cursor *{cursor:none !important;}
 .has-cursor #cur,.has-cursor #ring{display:block;}
-body.hov #ring{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--cu-soft);border-color:rgba(255,162,87,.6);}
+body.hov #ring{width:62px;height:62px;margin:-31px 0 0 -31px;background:var(--cu-soft);border-color:rgba(255,162,87,.6);}
 body.hov #cur{background:var(--cu);}
 
-/* ── NAV ─────────────────────────────────────────── */
-nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:800;
-  width:min(1200px,calc(100% - 28px));height:56px;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:0 8px 0 22px;border-radius:999px;
-  background:rgba(12,11,14,.55);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
-  border:1px solid var(--line);
-  opacity:0;animation:navIn .9s var(--E) .2s forwards;}
-@keyframes navIn{from{opacity:0;transform:translate(-50%,-16px);}to{opacity:1;transform:translate(-50%,0);}}
-.nav-logo{font-family:var(--serif);font-size:24px;letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:8px;}
-.nav-logo i{width:7px;height:7px;border-radius:50%;background:var(--cu);box-shadow:0 0 14px var(--cu);display:block;}
-.nav-links{display:flex;list-style:none;gap:2px;}
-.nav-links a{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--ink3);text-decoration:none;padding:9px 14px;border-radius:999px;transition:color .2s,background .2s;}
-.nav-links a:hover,.nav-links a.active{color:var(--ink);background:rgba(242,237,229,.06);}
-.nav-status{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-  display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;
-  background:rgba(242,237,229,.06);border:1px solid var(--line);text-decoration:none;white-space:nowrap;}
-.pulse{width:7px;height:7px;border-radius:50%;background:#5ce08a;position:relative;flex-shrink:0;}
+/* ── TOP + BOTTOM BARS ────────────────────────────── */
+.bar{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 28px;
+  transition:opacity .5s var(--E),transform .5s var(--E);}
+.top{top:0;height:76px;opacity:0;animation:fadeDown .9s var(--E) .2s forwards;}
+.bottom{bottom:0;height:60px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink3);
+  opacity:0;animation:fadeUp .9s var(--E) 1.4s forwards;}
+.bottom span.c{color:var(--cu);}
+.logo{font-family:var(--serif);font-size:26px;letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:9px;}
+.logo i{width:7px;height:7px;border-radius:50%;background:var(--cu);box-shadow:0 0 14px var(--cu);display:block;}
+.hint{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);display:flex;gap:10px;align-items:center;}
+.hint kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-radius:5px;padding:2px 6px;color:var(--ink2);}
+.status{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:9px;
+  padding:10px 16px;border-radius:999px;background:rgba(242,237,229,.06);border:1px solid var(--line);white-space:nowrap;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:border-color .3s;}
+.status:hover{border-color:rgba(255,162,87,.5);}
+.pulse{width:7px;height:7px;border-radius:50%;background:#5ce08a;position:relative;flex-shrink:0;display:inline-block;}
 .pulse::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid #5ce08a;animation:pulse 2s ease-out infinite;}
 @keyframes pulse{from{transform:scale(.6);opacity:1;}to{transform:scale(1.8);opacity:0;}}
+.ticker{flex:1;max-width:620px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);}
+.ticker-track{display:flex;width:max-content;animation:tick 46s linear infinite;}
+.ticker-item{text-transform:uppercase;padding:0 18px;display:flex;align-items:center;gap:18px;white-space:nowrap;}
+.ticker-item b{color:var(--ink2);font-weight:500;margin-right:6px;}
+.ticker-item::after{content:'✦';color:var(--cu);font-size:8px;}
+@keyframes tick{to{transform:translateX(-50%);}}
 
-.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto;}
-
-/* ── HERO ────────────────────────────────────────── */
-.hero{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:1fr auto;padding:130px 0 40px;}
-.hero-main{align-self:center;max-width:860px;}
-.kicker{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;
-  font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);
-  padding:9px 16px;border-radius:999px;border:1px solid var(--line2);background:rgba(12,11,14,.45);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  opacity:0;animation:fadeUp .8s var(--E) .35s forwards;}
+/* ── HERO CORE ────────────────────────────────────── */
+.core{position:fixed;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;
+  transition:opacity .6s var(--E),transform .8s var(--E),filter .6s;}
+.core-inner{text-align:center;pointer-events:auto;display:flex;flex-direction:column;align-items:center;padding:0 20px;}
+.kicker{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);
+  padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:rgba(12,11,14,.45);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;animation:fadeUp .8s var(--E) .35s forwards;}
 .kicker b{color:var(--ink);font-weight:500;}
 .kicker .sep{width:1px;height:12px;background:var(--line2);}
-.hero-name{font-family:var(--serif);font-weight:400;font-size:clamp(62px,10.6vw,178px);
-  line-height:.9;letter-spacing:-.025em;margin:30px 0 26px;}
+.hero-name{font-family:var(--serif);font-weight:400;font-size:min(8.6vw,15.5vh,150px);line-height:.92;letter-spacing:-.025em;margin:3.2vh 0 2.4vh;}
 .hero-name .line{display:block;}
 .hero-name .word{display:inline-block;overflow:hidden;padding:0 .04em .1em 0;margin-bottom:-.1em;vertical-align:top;}
 .hero-name .word span{display:inline-block;transform:translateY(108%);animation:wordUp 1.1s var(--E) forwards;}
@@ -101,218 +99,252 @@ nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:800;
 .hero-name .em span{font-style:italic;}
 .grad{background:linear-gradient(100deg,#ffd9b0 0%,#ffa257 38%,#ff6d2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 @keyframes wordUp{to{transform:translateY(0);}}
-
-.role-strip{display:flex;align-items:center;gap:16px;margin-bottom:40px;opacity:0;animation:fadeUp .8s var(--E) .9s forwards;}
-.role-strip::before{content:'';width:40px;height:1px;background:var(--cu);}
-.role-cycling{position:relative;height:1.3em;flex:1;overflow:hidden;
-  font-family:var(--sans);font-weight:400;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.01em;color:var(--ink2);}
-.role-word{position:absolute;left:0;top:0;white-space:nowrap;transform:translateY(110%);opacity:0;
-  transition:transform .7s var(--E),opacity .5s;}
+.role-cycling{position:relative;height:1.35em;width:min(560px,90vw);overflow:hidden;margin-bottom:3.4vh;
+  font-weight:400;font-size:clamp(18px,2.1vw,26px);color:var(--ink2);opacity:0;animation:fadeUp .8s var(--E) .9s forwards;}
+.role-word{position:absolute;left:0;right:0;top:0;white-space:nowrap;transform:translateY(110%);opacity:0;transition:transform .7s var(--E),opacity .5s;}
 .role-word.active{transform:translateY(0);opacity:1;}
 .role-word.exit{transform:translateY(-110%);opacity:0;}
-.role-word.blue{color:var(--cu);font-family:var(--serif);font-style:italic;font-size:1.15em;line-height:1.1;}
-
-.cta-row{display:flex;gap:12px;flex-wrap:wrap;opacity:0;animation:fadeUp .8s var(--E) 1.05s forwards;}
-.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;
-  font-family:var(--sans);font-size:14.5px;font-weight:500;text-decoration:none;letter-spacing:.005em;
-  transition:transform .35s var(--E),box-shadow .35s,background .25s,border-color .25s;will-change:transform;}
+.role-word.blue{color:var(--cu);font-family:var(--serif);font-style:italic;font-size:1.18em;line-height:1.1;}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .8s var(--E) 1.05s forwards;}
+.btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 26px;border-radius:999px;
+  font-size:14.5px;font-weight:500;text-decoration:none;transition:transform .35s var(--E),box-shadow .35s,border-color .25s;will-change:transform;}
 .btn-p{background:linear-gradient(180deg,#ffb06e,#ff8a3d);color:#1d0f04;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 40px -12px rgba(255,130,50,.7);}
-.btn-p:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 50px -10px rgba(255,130,50,.9);}
+.btn-p:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 50px -10px rgba(255,130,50,.95);}
 .btn-s{border:1px solid var(--line2);background:rgba(12,11,14,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
 .btn-s:hover{border-color:rgba(242,237,229,.4);}
 
-.hero-foot{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:28px;align-items:end;
-  border-top:1px solid var(--line);padding-top:22px;opacity:0;animation:fadeUp .9s var(--E) 1.25s forwards;}
-.meta-l{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px;}
-.meta-v{font-size:15px;color:var(--ink);font-weight:400;line-height:1.45;}
-.meta-v span{color:var(--ink2);}
-.scroll-hint{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);
-  display:flex;align-items:center;gap:10px;}
-.scroll-hint i{width:1px;height:38px;background:linear-gradient(var(--cu),transparent);display:block;animation:drip 2s var(--E) infinite;transform-origin:top;}
-@keyframes drip{0%{transform:scaleY(0);}50%{transform:scaleY(1);}100%{transform:scaleY(1);opacity:0;}}
+/* peek & open states for core */
+body.peeking .core{opacity:.18;filter:blur(2px);}
+body.open .core{opacity:0;transform:scale(.94);pointer-events:none;}
+body.open .core-inner{pointer-events:none;}
 
-/* ── TICKER ──────────────────────────────────────── */
-.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(10,9,12,.6);
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);}
-.ticker-track{display:flex;width:max-content;animation:tick 40s linear infinite;}
-.ticker:hover .ticker-track{animation-play-state:paused;}
-.ticker-item{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);
-  padding:16px 26px;display:flex;align-items:center;gap:26px;white-space:nowrap;}
-.ticker-item b{color:var(--ink);font-weight:500;margin-right:8px;}
-.ticker-item::after{content:'✦';color:var(--cu);font-size:9px;}
-@keyframes tick{to{transform:translateX(-50%);}}
+/* ── ORBIT: NODES + WIRES ─────────────────────────── */
+.orbit{position:fixed;inset:0;z-index:12;pointer-events:none;transition:opacity .6s var(--E);will-change:transform;}
+body.open .orbit{opacity:0;}
+body.open .orbit .node{pointer-events:none;}
+#wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+#wires .w{fill:none;stroke:rgba(242,237,229,.13);stroke-width:1;transition:stroke .4s,stroke-width .4s;}
+#wires .p{fill:none;stroke:var(--cu);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:3 400;opacity:.0;animation:sig 4s linear infinite;transition:opacity .4s;}
+.orbit.live #wires .p{opacity:.85;}
+#wires g.hot .w{stroke:rgba(255,162,87,.75);stroke-width:1.3;}
+#wires g.hot .p{stroke-dasharray:24 140;animation-duration:1.4s;opacity:1;}
+@keyframes sig{from{stroke-dashoffset:400;}to{stroke-dashoffset:0;}}
 
-/* ── SECTIONS ────────────────────────────────────── */
-section{padding-top:150px;}
-.sec-head{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:28px;
-  padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:36px;}
-.sec-num{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--cu);align-self:start;padding-top:14px;}
-.sec-title{font-family:var(--serif);font-weight:400;font-size:clamp(48px,7.4vw,118px);line-height:.92;letter-spacing:-.025em;}
-.sec-title em{font-style:italic;background:linear-gradient(100deg,#ffd9b0,#ffa257 45%,#ff6d2a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em;}
-.sec-meta{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);text-align:right;padding-bottom:10px;}
+.node{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:14px;padding:12px 6px;text-align:left;
+  opacity:0;transform:translateY(14px);transition:opacity .9s var(--E),transform .9s var(--E);}
+.orbit.live .node{opacity:1;transform:none;}
+.node.r{flex-direction:row-reverse;text-align:right;}
+.node-dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,162,87,.7);display:grid;place-items:center;flex-shrink:0;
+  transition:transform .4s var(--E),background .3s,box-shadow .3s;}
+.node-dot::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--cu);}
+.node-txt{display:flex;flex-direction:column;}
+.node-num{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink3);transition:color .3s;}
+.node-label{font-family:var(--serif);font-size:clamp(30px,3vw,46px);line-height:1;letter-spacing:-.01em;transition:color .3s,transform .5s var(--E);}
+.node-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-top:6px;}
+.node:hover .node-dot,.node:focus-visible .node-dot,.node.hot .node-dot{transform:scale(1.6);background:rgba(255,162,87,.2);box-shadow:0 0 24px rgba(255,162,87,.7);}
+.node.hot .node-label{color:var(--cu);font-style:italic;transform:translateX(6px);}
+.node.r.hot .node-label{transform:translateX(-6px);}
+.node.hot .node-num{color:var(--cu);}
+body.peeking .node:not(.hot){opacity:.35;}
 
-/* glass card base */
-.glass{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
-  backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);overflow:hidden;
-  transition:border-color .3s,background .3s;}
-.glass::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
-  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,162,87,.13),transparent 60%);}
-.glass:hover{border-color:var(--line2);}
-.glass:hover::before{opacity:1;}
-.glass > *{position:relative;}
+.peek{position:absolute;top:calc(100% + 6px);left:26px;width:310px;padding:18px 20px;border-radius:16px;pointer-events:none;
+  background:rgba(13,12,15,.78);border:1px solid rgba(255,162,87,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.2);
+  opacity:0;transform:translateY(-8px) scale(.96);filter:blur(4px);transform-origin:top left;
+  transition:opacity .35s var(--E),transform .5s var(--E),filter .35s;}
+.node.r .peek{left:auto;right:26px;transform-origin:top right;text-align:left;}
+.node.up .peek{top:auto;bottom:calc(100% + 6px);transform-origin:bottom left;}
+.node.r.up .peek{transform-origin:bottom right;}
+.node.hot .peek{opacity:1;transform:none;filter:none;}
+.peek li{list-style:none;font-size:13.5px;color:var(--ink2);line-height:1.5;padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;}
+.peek li:last-of-type{border-bottom:0;}
+.peek li b{color:var(--ink);font-weight:500;}
+.peek li span{font-family:var(--mono);font-size:10.5px;color:var(--ink3);white-space:nowrap;padding-top:2px;}
+.peek-cta{margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--cu);display:flex;justify-content:space-between;}
 
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;}
-.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);
-  border:1px solid var(--line);padding:5px 11px;border-radius:999px;transition:color .2s,border-color .2s;}
-.tag:hover{color:var(--cu);border-color:rgba(255,162,87,.45);}
+/* ── SHEET (opened section) ───────────────────────── */
+.sheet{position:fixed;z-index:30;top:88px;bottom:28px;left:50%;width:min(1200px,calc(100vw - 48px));
+  background:rgba(11,10,13,.7);border:1px solid var(--line2);border-radius:24px;
+  backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);
+  box-shadow:0 60px 140px -40px rgba(0,0,0,.95);overflow:hidden;
+  opacity:0;visibility:hidden;transform:translateX(-50%) scale(.92);filter:blur(10px);transform-origin:var(--ox,50%) var(--oy,50%);
+  transition:opacity .45s var(--E),transform .7s var(--E),filter .45s,visibility 0s .7s;}
+body.open .sheet{opacity:1;visibility:visible;transform:translateX(-50%) scale(1);filter:none;transition:opacity .45s var(--E),transform .7s var(--E),filter .45s,visibility 0s;}
+body.open .bottom{opacity:0 !important;transform:translateY(20px);}
+body.open .hint{opacity:0;}
+.sheet-ctrl{position:absolute;top:22px;right:22px;display:flex;gap:8px;z-index:2;}
+.ctrl{width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:15px;color:var(--ink2);
+  transition:background .25s,color .25s,border-color .25s,transform .4s var(--E);}
+.ctrl:hover{background:var(--cu);color:#1d0f04;border-color:var(--cu);}
+.ctrl.x:hover{transform:rotate(90deg);}
+.sheet-dots{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2;}
+.sheet-dots button{width:7px;height:7px;border-radius:999px;background:var(--line2);transition:width .4s var(--E),background .3s;}
+.sheet-dots button.on{width:26px;background:var(--cu);}
 
-/* ── EXPERIENCE ──────────────────────────────────── */
-.xp-list{display:flex;flex-direction:column;gap:12px;}
-.xp-item{display:grid;grid-template-columns:320px 1fr;gap:44px;padding:34px 38px;}
-.xp-item.current{border-color:rgba(255,162,87,.28);background:linear-gradient(135deg,rgba(255,140,60,.08),rgba(13,12,15,.6) 45%);}
-.xp-left{display:flex;flex-direction:column;gap:10px;}
-.xp-idx{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink3);}
-.xp-period{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cu);}
-.xp-org{font-family:var(--serif);font-size:clamp(26px,2.6vw,36px);line-height:1.04;letter-spacing:-.01em;}
-.xp-role{font-size:18px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+.pane{position:absolute;inset:0;display:none;flex-direction:column;padding:34px 40px 46px;}
+.pane.on{display:flex;}
+.pane-head{display:flex;align-items:flex-end;gap:22px;padding-right:160px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:24px;flex-shrink:0;}
+.pane-num{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--cu);align-self:flex-start;padding-top:10px;}
+.pane-title{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.2vw,78px);line-height:.95;letter-spacing:-.025em;}
+.pane-title em{font-style:italic;background:linear-gradient(100deg,#ffd9b0,#ffa257 45%,#ff6d2a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em;}
+.pane-meta{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-left:auto;text-align:right;padding-bottom:8px;}
+.pane-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,162,87,.4) transparent;}
+.pane-body::-webkit-scrollbar{width:5px;}
+.pane-body::-webkit-scrollbar-thumb{background:rgba(255,162,87,.4);border-radius:3px;}
+
+/* stagger children on open */
+.pane.on .st{animation:popIn .8s var(--E) both;animation-delay:calc(var(--i,0) * 40ms + 120ms);}
+@keyframes popIn{from{opacity:0;transform:translateY(16px);filter:blur(6px);}to{opacity:1;transform:none;filter:none;}}
+
+/* master / detail */
+.md{display:grid;grid-template-columns:1fr 1.08fr;gap:22px;height:100%;min-height:0;}
+.md-list{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,162,87,.4) transparent;}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:12px 16px;border-radius:12px;border:1px solid transparent;
+  transition:background .25s,border-color .25s,transform .45s var(--E),padding .45s var(--E);position:relative;}
+.row::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:2px;border-radius:2px;background:var(--cu);transform:scaleY(0);transition:transform .45s var(--E);}
+.row:hover,.row.sel{background:rgba(242,237,229,.045);border-color:var(--line);}
+.row.sel{padding-left:22px;}
+.row.sel::before{transform:scaleY(1);}
+.row-org{font-family:var(--serif);font-size:22px;line-height:1.1;display:block;}
+.row-role{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center;}
+.row-period{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);white-space:nowrap;}
+.row.sel .row-period{color:var(--cu);}
+.row.current .row-role::after{content:'Current';font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--cu);border:1px solid rgba(255,162,87,.4);border-radius:999px;padding:1px 7px;}
+.more{display:none;}
+
+.detail{position:relative;border-radius:var(--r);border:1px solid var(--line);background:rgba(242,237,229,.03);padding:30px 32px;overflow:auto;min-height:0;
+  scrollbar-width:thin;scrollbar-color:rgba(255,162,87,.4) transparent;}
+.detail::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(500px circle at 100% 0%,rgba(255,140,60,.12),transparent 60%);}
+.detail > *{position:relative;}
+.detail.swap > *{animation:popIn .55s var(--E) both;}
+.detail.swap > *:nth-child(2){animation-delay:.04s;}
+.detail.swap > *:nth-child(3){animation-delay:.08s;}
+.detail.swap > *:nth-child(n+4){animation-delay:.12s;}
+.d-top{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cu);margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;}
+.d-top span{color:var(--ink3);}
+.d-title{font-family:var(--serif);font-size:clamp(34px,3.4vw,52px);line-height:1;letter-spacing:-.015em;margin-bottom:10px;}
+.d-role{font-size:17px;font-weight:500;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
 .badge{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--cu);
-  border:1px solid rgba(255,162,87,.4);background:var(--cu-soft);padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;}
+  border:1px solid rgba(255,162,87,.4);background:var(--cu-soft);padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;}
 .badge .pulse{width:6px;height:6px;}
-.xp-note{font-size:13.5px;color:var(--ink3);margin-bottom:14px;}
-.xp-bullets{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.xp-note{font-size:13.5px;color:var(--ink3);margin-bottom:6px;}
+.xp-bullets{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:16px;}
 .xp-bullets li{font-size:15px;color:var(--ink2);line-height:1.7;padding-left:22px;position:relative;}
 .xp-bullets li::before{content:'';position:absolute;left:0;top:.8em;width:10px;height:1px;background:var(--cu);}
-
-/* ── PROJECTS ────────────────────────────────────── */
-.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;perspective:1400px;}
-.proj-card{padding:30px;display:flex;flex-direction:column;gap:14px;min-height:320px;transform-style:preserve-3d;will-change:transform;}
-.proj-card.wide{grid-column:span 2;}
-.proj-top{display:flex;justify-content:space-between;align-items:center;}
-.proj-idx{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink3);}
-.proj-arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--ink3);
-  transition:transform .4s var(--E),background .3s,color .3s,border-color .3s;}
-.proj-card:hover .proj-arrow{transform:rotate(45deg);background:var(--cu);color:#1d0f04;border-color:var(--cu);}
-.proj-name{font-family:var(--serif);font-size:clamp(30px,2.8vw,40px);line-height:1;letter-spacing:-.015em;transform:translateZ(30px);}
-.proj-card.wide .proj-name{font-size:clamp(44px,5vw,72px);}
-.proj-body{font-size:14.5px;color:var(--ink2);line-height:1.72;flex:1;}
-.proj-card.wide .proj-body{font-size:16px;max-width:620px;}
-.proj-card .tags{margin-top:0;}
-.proj-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:14px;border-top:1px solid var(--line);}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);border:1px solid var(--line);padding:5px 11px;border-radius:999px;transition:color .2s,border-color .2s;}
+.tag:hover{color:var(--cu);border-color:rgba(255,162,87,.45);}
+.proj-body{font-size:15.5px;color:var(--ink2);line-height:1.75;margin-top:6px;}
+.proj-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);}
 .proj-date{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink3);text-transform:uppercase;}
-.proj-award{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--cu);
-  background:var(--cu-soft);border:1px solid rgba(255,162,87,.3);padding:4px 10px;border-radius:999px;}
-.wave{display:flex;align-items:center;gap:3px;height:64px;margin:6px 0 4px;}
-.wave i{flex:1;max-width:5px;height:100%;border-radius:3px;background:linear-gradient(var(--cu),rgba(255,122,47,.25));
-  transform:scaleY(.15);animation:wv 1.2s ease-in-out infinite alternate;}
+.proj-award{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--cu);background:var(--cu-soft);border:1px solid rgba(255,162,87,.3);padding:4px 10px;border-radius:999px;}
+.wave{display:flex;align-items:center;gap:3px;height:56px;margin:8px 0 6px;}
+.wave i{flex:1;max-width:5px;height:100%;border-radius:3px;background:linear-gradient(var(--cu),rgba(255,122,47,.25));transform:scaleY(.15);animation:wv 1.2s ease-in-out infinite alternate;}
 @keyframes wv{to{transform:scaleY(var(--h,.8));}}
 
-/* ── AWARDS ──────────────────────────────────────── */
-.ach-list{border-top:1px solid var(--line);}
-.ach-item{display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:28px;
-  padding:28px 10px;border-bottom:1px solid var(--line);position:relative;
-  transition:padding-left .5s var(--E),background .3s;}
-.ach-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--cu);
-  transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--E);}
-.ach-item:hover{padding-left:28px;background:linear-gradient(90deg,rgba(255,140,60,.07),transparent 60%);}
-.ach-item:hover::before{transform:scaleY(1);}
-.ach-idx{font-family:var(--serif);font-style:italic;font-size:30px;color:var(--ink3);transition:color .3s;}
-.ach-item:hover .ach-idx{color:var(--cu);}
-.ach-name{font-size:19px;font-weight:500;color:var(--ink);margin-bottom:4px;letter-spacing:-.005em;}
-.ach-sub{font-size:14.5px;color:var(--ink2);line-height:1.6;max-width:760px;}
-.ach-pill{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);
-  border:1px solid var(--line2);padding:8px 14px;border-radius:999px;white-space:nowrap;transition:color .3s,border-color .3s;}
-.ach-item:hover .ach-pill{color:var(--cu);border-color:rgba(255,162,87,.5);}
+/* project tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(92px,1fr);gap:8px;min-height:0;overflow:auto;padding:4px;}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:14px 16px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(242,237,229,.025);text-align:left;
+  transition:transform .45s var(--E),border-color .3s,background .3s,box-shadow .45s var(--E);}
+.tile.wide{grid-column:span 2;}
+.tile:hover,.tile.sel{transform:translateY(-3px) scale(1.035);border-color:rgba(255,162,87,.5);background:rgba(255,140,60,.07);box-shadow:0 20px 40px -20px rgba(255,120,40,.45);z-index:2;}
+.tile-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink3);}
+.tile.sel .tile-top{color:var(--cu);}
+.tile-name{font-family:var(--serif);font-size:21px;line-height:1.05;}
+.tile.wide .tile-name{font-size:30px;}
 
-/* ── SKILLS ──────────────────────────────────────── */
-.skills-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
-.skill-group{padding:38px;}
-.skill-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px;}
-.skill-group-title{font-family:var(--serif);font-size:clamp(34px,3.4vw,48px);line-height:1;letter-spacing:-.015em;}
-.skill-count{font-family:var(--mono);font-size:11px;color:var(--ink3);letter-spacing:.1em;}
+/* awards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.card{position:relative;padding:20px 22px;border-radius:16px;border:1px solid var(--line);background:rgba(242,237,229,.025);
+  display:grid;grid-template-columns:44px 1fr;gap:4px 14px;transition:transform .45s var(--E),border-color .3s,background .3s,box-shadow .45s var(--E);}
+.card:hover{transform:translateY(-4px) scale(1.02);border-color:rgba(255,162,87,.45);background:rgba(255,140,60,.06);box-shadow:0 24px 50px -24px rgba(255,120,40,.5);z-index:2;}
+.ach-idx{font-family:var(--serif);font-style:italic;font-size:26px;color:var(--ink3);grid-row:span 3;line-height:1;transition:color .3s;}
+.card:hover .ach-idx{color:var(--cu);}
+.ach-name{font-size:16px;font-weight:500;line-height:1.35;}
+.ach-sub{font-size:13.5px;color:var(--ink2);line-height:1.55;}
+.ach-pill{justify-self:start;margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);border:1px solid var(--line2);padding:4px 10px;border-radius:999px;transition:color .3s,border-color .3s;}
+.card:hover .ach-pill{color:var(--cu);border-color:rgba(255,162,87,.5);}
+
+/* toolkit */
+.skills{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.skill-group{padding:28px 30px;border-radius:var(--r);border:1px solid var(--line);background:rgba(242,237,229,.025);transition:border-color .3s;}
+.skill-group:hover{border-color:var(--line2);}
+.skill-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px;}
+.skill-title{font-family:var(--serif);font-size:clamp(30px,2.8vw,42px);line-height:1;}
+.skill-count{font-family:var(--mono);font-size:11px;color:var(--ink3);}
 .chips{display:flex;flex-wrap:wrap;gap:8px;}
-.chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--ink2);
-  border:1px solid var(--line2);padding:9px 16px;border-radius:999px;
-  transition:background .25s,color .25s,border-color .25s,transform .35s var(--E);}
-.chip:hover{background:var(--cu);color:#1d0f04;border-color:var(--cu);transform:translateY(-3px);}
+.chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--ink2);border:1px solid var(--line2);padding:9px 15px;border-radius:999px;
+  transition:background .25s,color .25s,border-color .25s,transform .4s var(--E),box-shadow .4s;}
+.chip:hover{background:var(--cu);color:#1d0f04;border-color:var(--cu);transform:translateY(-4px) scale(1.06);box-shadow:0 12px 26px -10px rgba(255,130,50,.7);}
 
-/* ── ABOUT ───────────────────────────────────────── */
-.about-body{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;}
-.about-left{padding:44px;}
-.about-text{font-size:17px;color:var(--ink2);line-height:1.85;margin-bottom:22px;}
-.about-text:last-child{margin-bottom:0;}
-.about-text:first-child::first-letter{font-family:var(--serif);font-size:4.2em;float:left;line-height:.8;padding:8px 12px 0 0;color:var(--cu);}
+/* about */
+.about{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;}
+.about-text{font-size:16px;color:var(--ink2);line-height:1.8;margin-bottom:18px;}
+.about-text:first-child::first-letter{font-family:var(--serif);font-size:4em;float:left;line-height:.8;padding:8px 12px 0 0;color:var(--cu);}
 .about-text strong{color:var(--ink);font-weight:500;}
-.about-right{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-.hobby{padding:28px;display:flex;flex-direction:column;gap:8px;}
-.hobby-icon{font-size:28px;margin-bottom:auto;padding-bottom:28px;filter:saturate(.85);}
-.hobby-name{font-family:var(--serif);font-size:30px;line-height:1;}
-.hobby-note{font-size:13.5px;color:var(--ink2);line-height:1.6;}
+.hobbies{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hobby{padding:22px;border-radius:16px;border:1px solid var(--line);background:rgba(242,237,229,.025);display:flex;flex-direction:column;gap:6px;
+  transition:transform .45s var(--E),border-color .3s,background .3s;}
+.hobby:hover{transform:translateY(-4px) rotate(-.6deg) scale(1.03);border-color:rgba(255,162,87,.45);background:rgba(255,140,60,.06);}
+.hobby-icon{font-size:26px;margin-bottom:auto;padding-bottom:18px;transition:transform .5s var(--E);}
+.hobby:hover .hobby-icon{transform:scale(1.25) rotate(-8deg);}
+.hobby-name{font-family:var(--serif);font-size:27px;line-height:1;}
+.hobby-note{font-size:13px;color:var(--ink2);line-height:1.55;}
 
-/* ── CONTACT ─────────────────────────────────────── */
-.contact-body{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:end;}
-.contact-big{font-family:var(--serif);font-size:clamp(76px,12vw,200px);line-height:.84;letter-spacing:-.035em;}
+/* contact */
+.contact{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;height:100%;}
+.contact-big{font-family:var(--serif);font-size:clamp(64px,9vw,150px);line-height:.84;letter-spacing:-.035em;}
 .contact-big em{font-style:italic;}
-.contact-sub{font-size:16px;color:var(--ink2);line-height:1.8;margin-top:30px;max-width:420px;}
-.contact-right{display:flex;flex-direction:column;gap:10px;}
-.contact-link{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px 28px;text-decoration:none;border-radius:16px;}
+.contact-sub{font-size:15.5px;color:var(--ink2);line-height:1.8;margin-top:24px;max-width:420px;}
+.links{display:flex;flex-direction:column;gap:10px;}
+.link{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 24px;text-decoration:none;border-radius:16px;
+  border:1px solid var(--line);background:rgba(242,237,229,.025);transition:transform .45s var(--E),border-color .3s,background .3s;}
+.link:hover{transform:translateX(-6px) scale(1.02);border-color:rgba(255,162,87,.5);background:rgba(255,140,60,.06);}
 .cl-row{display:flex;align-items:center;gap:20px;min-width:0;}
 .cl-type{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);width:70px;flex-shrink:0;}
-.cl-label{font-size:17px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .25s;}
-.cl-arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;flex-shrink:0;
-  transition:transform .45s var(--E),background .3s,color .3s,border-color .3s;}
-.contact-link:hover .cl-label{color:var(--cu);}
-.contact-link:hover .cl-arrow{transform:rotate(45deg);background:var(--cu);color:#1d0f04;border-color:var(--cu);}
+.cl-label{font-size:16.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .25s;}
+.cl-arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;flex-shrink:0;transition:transform .45s var(--E),background .3s,color .3s,border-color .3s;}
+.link:hover .cl-label{color:var(--cu);}
+.link:hover .cl-arrow{transform:rotate(45deg);background:var(--cu);color:#1d0f04;border-color:var(--cu);}
 
-/* ── FOOTER ──────────────────────────────────────── */
-footer{margin-top:140px;}
-.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding:28px 0 36px;
-  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink3);}
-.foot span{color:var(--cu);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:none;}}
 
-/* ── REVEAL ──────────────────────────────────────── */
-.rv{opacity:0;transform:translateY(34px);transition:opacity 1s var(--E),transform 1s var(--E);transition-delay:var(--d,0s);}
-.rv.in{opacity:1;transform:none;}
-.proj-card.rv.in{transition:opacity 1s var(--E),transform .6s var(--E),border-color .3s;transition-delay:var(--d,0s),0s,0s;}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
-
-::-webkit-scrollbar{width:6px;}
-::-webkit-scrollbar-track{background:var(--bg);}
-::-webkit-scrollbar-thumb{background:rgba(255,162,87,.5);border-radius:3px;}
-
-@media(max-width:1024px){
-  .nav-links{display:none;}
-  .xp-item{grid-template-columns:1fr;gap:18px;}
-  .proj-grid{grid-template-columns:1fr 1fr;}
-  .about-body,.contact-body{grid-template-columns:1fr;}
-  .hero-foot{grid-template-columns:1fr 1fr;}
-  .scroll-hint{display:none;}
-}
-@media(max-width:680px){
-  .wrap{width:calc(100% - 32px);}
-  nav{padding:0 6px 0 18px;}
-  .hero{padding-top:110px;}
-  .hero-foot{grid-template-columns:1fr;gap:16px;}
-  section{padding-top:110px;}
-  .sec-head{grid-template-columns:1fr;gap:10px;}
-  .sec-num{padding-top:0;}
-  .sec-meta{text-align:left;padding-bottom:0;}
-  .xp-item{padding:26px 22px;}
-  .proj-grid,.skills-grid{grid-template-columns:1fr;}
-  .proj-card.wide{grid-column:span 1;}
-  .proj-card{min-height:0;}
-  .skill-group,.about-left{padding:28px 24px;}
-  .ach-item{grid-template-columns:1fr;gap:10px;padding:24px 4px;}
-  .ach-idx{display:none;}
-  .ach-pill{justify-self:start;}
-  .hobby{padding:22px;}
-  .contact-link{padding:20px;}
-  .cl-type{width:auto;}
+/* ── SMALL / TOUCH ────────────────────────────────── */
+@media(max-width:900px),(hover:none){
+  body{overflow:auto;}
+  body.open{overflow:hidden;}
+  .hint,.ticker,#wires,.peek{display:none !important;}
+  .top{position:fixed;background:linear-gradient(rgba(7,7,10,.85),transparent);padding:0 18px;}
+  .bottom{position:static;padding:22px 18px 28px;flex-wrap:wrap;height:auto;}
+  .core{position:relative;inset:auto;min-height:72svh;padding-top:96px;}
+  .orbit{position:relative;inset:auto;transform:none !important;padding:10px 16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .node,.node.r{position:relative;left:auto !important;top:auto !important;flex-direction:row;text-align:left;padding:16px;border-radius:16px;
+    border:1px solid var(--line);background:rgba(13,12,15,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+  .node-label{font-size:28px;}
+  body.peeking .core{opacity:1;filter:none;}
+  .sheet{top:0;bottom:0;width:100vw;border-radius:0;border:0;}
+  .pane{padding:24px 18px 50px;}
+  .pane-head{flex-wrap:wrap;padding-right:110px;gap:10px;}
+  .pane-meta{display:none;}
+  .sheet-ctrl{top:16px;right:14px;}
+  .ctrl.nav{display:none;}
+  .md{display:block;}
+  .md-list,.tiles{overflow:visible;}
+  .detail{display:none;}
+  .row{grid-template-columns:1fr;gap:4px;}
+  .row.open .more,.tile.open .more{display:block;padding-top:6px;}
+  .tiles{grid-template-columns:1fr;}
+  .tile.wide{grid-column:span 1;}
+  .tile:hover,.tile.sel{transform:none;}
+  .cards,.skills,.about,.hobbies,.contact{grid-template-columns:1fr;}
+  .contact{height:auto;}
   .cl-row{flex-direction:column;align-items:flex-start;gap:4px;}
+  .cl-type{width:auto;}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
-  html{scroll-behavior:auto;}
 }
 </style>
 </head>
@@ -323,63 +355,237 @@ footer{margin-top:140px;}
 <div class="grain"></div>
 <div id="cur"></div><div id="ring"></div>
 
-<!-- NAV -->
-<nav id="mainNav">
-  <a href="#top" class="nav-logo"><i></i>DVSV</a>
-  <ul class="nav-links">
-    <li><a href="#experience">Work</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#achievements">Awards</a></li>
-    <li><a href="#about">About</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-  <a href="#experience" class="nav-status"><span class="pulse"></span>SWE I @ HPE</a>
-</nav>
+<!-- TOP BAR -->
+<header class="bar top">
+  <a href="#" class="logo" id="home"><i></i>DVSV</a>
+  <div class="hint">Hover to explore · click to open · <kbd>1</kbd>–<kbd>6</kbd> <kbd>Esc</kbd></div>
+  <button class="status" data-open="0"><span class="pulse"></span>SWE I @ HPE</button>
+</header>
 
-<main>
-<!-- HERO -->
-<header class="hero wrap" id="top">
-  <div class="hero-main">
+<!-- CORE -->
+<div class="core">
+  <div class="core-inner">
     <div class="kicker"><b>Software Engineer I</b> @ HPE <span class="sep"></span> <b>Founder</b> · Yantra Commons</div>
-
     <h1 class="hero-name" id="heroName">
       <span class="line"><span class="word"><span>Venkata</span></span> <span class="word"><span>Sai</span></span></span>
       <span class="line"><span class="word em"><span class="grad">Vishwanath.</span></span></span>
     </h1>
-
-    <div class="role-strip">
-      <div class="role-cycling" id="roleCycler">
-        <span class="role-word blue">Builder.</span>
-        <span class="role-word">Software Engineer.</span>
-        <span class="role-word">Engineer.</span>
-        <span class="role-word">Maker.</span>
-        <span class="role-word">Tinkerer.</span>
-        <span class="role-word">Mentor.</span>
-        <span class="role-word">Open Sourcer.</span>
-        <span class="role-word">Founder.</span>
-        <span class="role-word">Hardware Hacker.</span>
-        <span class="role-word">Patent Holder.</span>
-        <span class="role-word">State Pickler.</span>
-      </div>
+    <div class="role-cycling" id="roleCycler">
+      <span class="role-word blue">Builder.</span>
+      <span class="role-word">Software Engineer.</span>
+      <span class="role-word">Engineer.</span>
+      <span class="role-word">Maker.</span>
+      <span class="role-word">Tinkerer.</span>
+      <span class="role-word">Mentor.</span>
+      <span class="role-word">Open Sourcer.</span>
+      <span class="role-word">Founder.</span>
+      <span class="role-word">Hardware Hacker.</span>
+      <span class="role-word">Patent Holder.</span>
+      <span class="role-word">State Pickler.</span>
     </div>
-
     <div class="cta-row">
       <a href="mailto:dvsv2004@gmail.com" class="btn btn-p mag">Say hello ↗</a>
-      <a href="#projects" class="btn btn-s mag">See my work</a>
+      <button class="btn btn-s mag" data-open="1">See my work</button>
     </div>
   </div>
+</div>
 
-  <div class="hero-foot">
-    <div><div class="meta-l">Now</div><div class="meta-v">Software Engineer I<br/><span>Hewlett Packard Enterprise</span></div></div>
-    <div><div class="meta-l">Building</div><div class="meta-v">Founder<br/><span>Yantra Commons — open hardware</span></div></div>
-    <div><div class="meta-l">Also</div><div class="meta-v">GSoC Mentor<br/><span>Learning Unlimited</span></div></div>
-    <div class="scroll-hint"><i></i>Scroll</div>
+<!-- ORBIT -->
+<nav class="orbit" id="orbit" aria-label="Sections">
+  <svg id="wires" aria-hidden="true"></svg>
+
+  <button class="node" data-i="0" data-pos="0.07,0.25">
+    <span class="node-dot"></span>
+    <span class="node-txt"><span class="node-num">01</span><span class="node-label">Work</span><span class="node-sub">10 roles · 2022 – now</span></span>
+    <div class="peek"><ul>
+      <li><b>Software Engineer I — HPE</b><span>Now</span></li>
+      <li><b>Founder — Yantra Commons</b><span>Now</span></li>
+      <li>Bitshala · Unsiloed AI (YC F25) · LF Energy · GSoC<span>+8</span></li>
+    </ul><div class="peek-cta">Open <span>↗</span></div></div>
+  </button>
+  <button class="node" data-i="1" data-pos="0.035,0.5">
+    <span class="node-dot"></span>
+    <span class="node-txt"><span class="node-num">02</span><span class="node-label">Projects</span><span class="node-sub">11 builds · hw + sw + org</span></span>
+    <div class="peek"><ul>
+      <li><b>Sonic Sense</b><span>Featured</span></li>
+      <li><b>Morph</b><span>2026</span></li>
+      <li>com-com · ClawClick · Bump-to-Pay · AutoGate<span>+7</span></li>
+    </ul><div class="peek-cta">Open <span>↗</span></div></div>
+  </button>
+  <button class="node up" data-i="2" data-pos="0.07,0.75">
+    <span class="node-dot"></span>
+    <span class="node-txt"><span class="node-num">03</span><span class="node-label">Awards</span><span class="node-sub">8 distinctions</span></span>
+    <div class="peek"><ul>
+      <li><b>GSoC — Contributor &amp; Mentor</b><span>2024 / Active</span></li>
+      <li><b>Chanakya UG Fellowship</b><span>IIT Roorkee</span></li>
+      <li>MIT Kumbhathon · AtomQuest Top 9 · ThingQbator<span>+5</span></li>
+    </ul><div class="peek-cta">Open <span>↗</span></div></div>
+  </button>
+  <button class="node r" data-i="3" data-pos="0.93,0.25">
+    <span class="node-dot"></span>
+    <span class="node-txt"><span class="node-num">04</span><span class="node-label">Toolkit</span><span class="node-sub">27 tools · 4 domains</span></span>
+    <div class="peek"><ul>
+      <li><b>Java · Rust · C/C++</b><span>Languages</span></li>
+      <li><b>ESP32 · PCB Design</b><span>Hardware</span></li>
+      <li>Docker · Neo4j · MCP Servers<span>+21</span></li>
+    </ul><div class="peek-cta">Open <span>↗</span></div></div>
+  </button>
+  <button class="node r" data-i="4" data-pos="0.965,0.5">
+    <span class="node-dot"></span>
+    <span class="node-txt"><span class="node-num">05</span><span class="node-label">About</span><span class="node-sub">beyond the work</span></span>
+    <div class="peek"><ul>
+      <li><b>State-level pickleball</b><span>🏓</span></li>
+      <li><b>Bambu P1S printing</b><span>🖨️</span></li>
+      <li>Tech YouTube · weekend electronics<span>📹</span></li>
+    </ul><div class="peek-cta">Open <span>↗</span></div></div>
+  </button>
+  <button class="node r up" data-i="5" data-pos="0.93,0.75">
+    <span class="node-dot"></span>
+    <span class="node-txt"><span class="node-num">06</span><span class="node-label">Contact</span><span class="node-sub">let's build real</span></span>
+    <div class="peek"><ul>
+      <li><b>Email</b><span>dvsv2004@gmail.com</span></li>
+      <li><b>LinkedIn</b><span>venkata-sai-vishwanath</span></li>
+      <li><b>GitHub</b><span>Venkata-Sai-Vishwanath-robo</span></li>
+    </ul><div class="peek-cta">Open <span>↗</span></div></div>
+  </button>
+</nav>
+
+<!-- SHEET -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Section">
+  <div class="sheet-ctrl">
+    <button class="ctrl nav" id="prev" aria-label="Previous section">←</button>
+    <button class="ctrl nav" id="next" aria-label="Next section">→</button>
+    <button class="ctrl x" id="close" aria-label="Close">✕</button>
   </div>
-</header>
+  <div class="sheet-dots" id="dots"></div>
 
-<!-- TICKER -->
-<div class="ticker" aria-label="Highlights">
-  <div class="ticker-track">
+  <!-- 01 WORK -->
+  <section class="pane" id="work" data-slug="work">
+    <div class="pane-head st"><span class="pane-num">(01)</span><h2 class="pane-title">Where I've <em>worked</em></h2><span class="pane-meta">10 roles<br/>2022 – present</span></div>
+    <div class="pane-body"><div class="md">
+      <div class="md-list">
+        <div class="row current st" tabindex="0" style="--i:1" data-note="Joined as Software Engineer Intern in Mar 2026."><div><span class="row-org">Hewlett Packard Enterprise</span><span class="row-role">Software Engineer I</span></div><span class="row-period">2026 — Present</span>
+          <div class="more"><div class="xp-note">Joined as Software Engineer Intern in Mar 2026.</div><ul class="xp-bullets"><li>Developing a syslog pipeline library for Junos OS devices to generate and stream real-time log messages, improving observability across network infrastructure.</li><li>Building MCP servers to process and extend YANG annotations, enabling schema-driven network configuration and automation.</li></ul><div class="tags"><span class="tag">Junos OS</span><span class="tag">YANG</span><span class="tag">MCP</span><span class="tag">Syslog</span></div></div></div>
+        <div class="row current st" tabindex="0" style="--i:2"><div><span class="row-org">Yantra Commons</span><span class="row-role">Founder</span></div><span class="row-period">Ongoing</span>
+          <div class="more"><ul class="xp-bullets"><li>Founded a non-profit that designs and releases open-source hardware products anyone can build, modify, and distribute freely.</li><li>Because the best tools should be free to exist in the world.</li></ul><div class="tags"><span class="tag">Non-profit</span><span class="tag">Open Hardware</span><span class="tag">Founder</span></div></div></div>
+        <div class="row st" tabindex="0" style="--i:3"><div><span class="row-org">Bitshala</span><span class="row-role">Bitcoin Dev/Design Fellow</span></div><span class="row-period">2026 — Present</span>
+          <div class="more"><ul class="xp-bullets"><li>Building Osundbox, an open-source ESP32 payment soundbox that confirms Lightning Network transactions via audio, using LNURL invoice fetching and GGWave broadcast, modeled on India's UPI soundbox POS category.</li><li>Engineering the full hardware-firmware stack (ST7735 TFT display, MAX98357A I2S DAC, on-device invoice handling) for sub-second contactless merchant payment confirmation without smartphone dependence.</li></ul><div class="tags"><span class="tag">Bitcoin</span><span class="tag">Lightning Network</span><span class="tag">ESP32</span><span class="tag">LNURL</span></div></div></div>
+        <div class="row st" tabindex="0" style="--i:4"><div><span class="row-org">Unsiloed AI (YC F25)</span><span class="row-role">Software Engineer Intern</span></div><span class="row-period">Jan — Mar 2026</span>
+          <div class="more"><ul class="xp-bullets"><li>Integrated knowledge graph pipelines using Neo4j to structure and query extracted document data, enabling richer entity relationships in LLM-driven workflows.</li><li>Developed a custom n8n node to automate document ingestion and processing pipelines; improved developer documentation.</li></ul><div class="tags"><span class="tag">Neo4j</span><span class="tag">n8n</span><span class="tag">LLM Pipelines</span><span class="tag">Knowledge Graphs</span></div></div></div>
+        <div class="row st" tabindex="0" style="--i:5"><div><span class="row-org">Energy IOT OpenSource</span><span class="row-role">Software Engineer Intern</span></div><span class="row-period">Oct — Dec 2025</span>
+          <div class="more"><ul class="xp-bullets"><li>Deployed a cloud-based microgrid management platform using OpenEMS, integrating Edge, Backend, and UI for real-time monitoring.</li><li>Containerized services with Docker, deployed on AWS ECS/Fargate; integrated Odoo with OpenEMS for scalable device management.</li></ul><div class="tags"><span class="tag">OpenEMS</span><span class="tag">Docker</span><span class="tag">AWS ECS</span><span class="tag">Odoo</span></div></div></div>
+        <div class="row st" tabindex="0" style="--i:6"><div><span class="row-org">Linux Foundation Energy</span><span class="row-role">LFX Mentee</span></div><span class="row-period">Mar — Jun 2025</span>
+          <div class="more"><ul class="xp-bullets"><li>Upgraded Vert.x framework version across repositories; refactored Makefile scripts to reduce onboarding friction.</li><li>Developed and stabilized APIS repositories, enhancing resilience of P2P microgrid energy trading systems.</li></ul><div class="tags"><span class="tag">Vert.x</span><span class="tag">P2P Energy</span><span class="tag">Linux Foundation</span></div></div></div>
+        <div class="row st" tabindex="0" style="--i:7"><div><span class="row-org">Learning Unlimited · GSoC</span><span class="row-role">Google Summer of Code Mentor</span></div><span class="row-period">Active</span>
+          <div class="more"><ul class="xp-bullets"><li>Mentoring the next generation of open-source contributors through Google Summer of Code — guiding students from first PR to shipped features.</li><li>Having been a GSoC contributor myself (MIT App Inventor, 2024), now on both sides of the table.</li></ul><div class="tags"><span class="tag">GSoC</span><span class="tag">Mentorship</span><span class="tag">Open Source</span></div></div></div>
+        <div class="row st" tabindex="0" style="--i:8"><div><span class="row-org">GSoC · MIT App Inventor</span><span class="row-role">Google Summer of Code Contributor</span></div><span class="row-period">May — Sep 2024</span>
+          <div class="more"><ul class="xp-bullets"><li>Implemented comprehensive keyboard navigation across the site, enabling users with disabilities to interact fully with MIT App Inventor.</li><li>Transitioned the app-building interface from mouse-only to fully keyboard-accessible — impacting millions of users globally.</li></ul><div class="tags"><span class="tag">GWT</span><span class="tag">UiBinder</span><span class="tag">Accessibility</span><span class="tag">Java</span></div></div></div>
+        <div class="row st" tabindex="0" style="--i:9"><div><span class="row-org">ThinkRobotics</span><span class="row-role">Tech Content Curator</span></div><span class="row-period">2023 — 2024</span>
+          <div class="more"><ul class="xp-bullets"><li>Curated and created technical content covering robotics, electronics, and embedded systems — translating complex hardware concepts into accessible material.</li><li>Developed tutorials bridging the gap between theory and hands-on hardware experimentation.</li></ul><div class="tags"><span class="tag">Robotics</span><span class="tag">Electronics</span><span class="tag">Technical Writing</span><span class="tag">Embedded Systems</span></div></div></div>
+        <div class="row st" tabindex="0" style="--i:10"><div><span class="row-org">I-Hub Divya Sampark · IIT Roorkee</span><span class="row-role">Chanakya UG Fellow</span></div><span class="row-period">Jan — Jul 2024</span>
+          <div class="more"><ul class="xp-bullets"><li>Designed and built an IoT device using audio classification to predict crowd density — privacy-preserving, no cameras, no internet required.</li><li>Deployed real-time crowd estimation for stores and malls via mobile app. Selected for Kumbh Mela deployment via MIT Kumbhathon.</li></ul><div class="tags"><span class="tag">IoT</span><span class="tag">Audio ML</span><span class="tag">Edge AI</span><span class="tag">Android</span></div></div></div>
+      </div>
+      <div class="detail st" style="--i:3" aria-live="polite"></div>
+    </div></div>
+  </section>
+
+  <!-- 02 PROJECTS -->
+  <section class="pane" id="projects" data-slug="projects">
+    <div class="pane-head st"><span class="pane-num">(02)</span><h2 class="pane-title">Things I've <em>built</em></h2><span class="pane-meta">11 projects<br/>hardware + software + org</span></div>
+    <div class="pane-body"><div class="md">
+      <div class="tiles">
+        <div class="tile wide st" tabindex="0" style="--i:1" data-wave="1"><div class="tile-top"><span>P.01 — Featured</span><span>Dec 2023 — Jul 2024</span></div><div class="tile-name">Sonic Sense</div>
+          <div class="more"><p class="proj-body">End-to-end IoT + Android system for crowd density prediction using audio classification. No cameras, no privacy compromise. Research grant from I-Hub DivyaSampark (Govt. of India × IIT Roorkee). Selected for deployment at Nashik's Kumbh Mela via MIT Kumbhathon.</p><div class="tags"><span class="tag">IoT</span><span class="tag">Arduino</span><span class="tag">Android</span><span class="tag">Audio ML</span><span class="tag">Edge AI</span></div><div class="proj-foot"><span class="proj-date">Dec 2023 — Jul 2024</span><span class="proj-award">Research Grant · IIT Roorkee × Govt. of India</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:2"><div class="tile-top"><span>P.02</span><span>Ongoing</span></div><div class="tile-name">Yantra Commons</div>
+          <div class="more"><p class="proj-body">A non-profit I founded that designs and releases open-source hardware products anyone can build, modify, and distribute freely. Because the best tools should be free to exist in the world.</p><div class="tags"><span class="tag">Non-profit</span><span class="tag">Open Hardware</span><span class="tag">Founder</span></div><div class="proj-foot"><span class="proj-date">Ongoing</span><span class="proj-award">Open Source Org</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:3"><div class="tile-top"><span>P.03</span><span>2025</span></div><div class="tile-name">Bump-to-Pay UPI</div>
+          <div class="more"><p class="proj-body">Digital payments, but faster. A bump-to-share UPI deeplink system — open the payment flow the instant two phones bump. No QR. No typing. Just bump.</p><div class="tags"><span class="tag">Android</span><span class="tag">NFC</span><span class="tag">UPI</span></div><div class="proj-foot"><span class="proj-date">2025</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:4"><div class="tile-top"><span>P.04</span><span>2025</span></div><div class="tile-name">ClawClick</div>
+          <div class="more"><p class="proj-body">A three-button programmable hardware controller for OpenClaw — turns repetitive multi-step actions into a single press. Built for speed. Custom hardware, real utility.</p><div class="tags"><span class="tag">Hardware</span><span class="tag">PCB</span><span class="tag">OpenClaw</span><span class="tag">Embedded</span></div><div class="proj-foot"><span class="proj-date">2025</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:5"><div class="tile-top"><span>P.05</span><span>2025</span></div><div class="tile-name">com-com</div>
+          <div class="more"><p class="proj-body">A smart Rust CLI for identifying, monitoring and managing Arduino and microcontroller COM/serial ports. VID/PID detection, real-time watch mode, nicknames, connection history, JSON/CSV export.</p><div class="tags"><span class="tag">Rust</span><span class="tag">CLI</span><span class="tag">Arduino</span><span class="tag">crates.io</span></div><div class="proj-foot"><span class="proj-date">2025</span><span class="proj-award">Open Source</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:6"><div class="tile-top"><span>P.06</span><span>2023</span></div><div class="tile-name">AutoGate</div>
+          <div class="more"><p class="proj-body">IoT home automation device that snaps onto any door, opens and closes when a person stands in front, and supports remote lock/unlock via RF. Top 9 at AtomQuest, IIT Bombay Techfest.</p><div class="tags"><span class="tag">IoT</span><span class="tag">Arduino</span><span class="tag">RF</span><span class="tag">Sensors</span></div><div class="proj-foot"><span class="proj-date">Nov — Dec 2023</span><span class="proj-award">Top 9 · IIT Bombay</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:7"><div class="tile-top"><span>P.07</span><span>2025</span></div><div class="tile-name">UPI Budget Tracker</div>
+          <div class="more"><p class="proj-body">Lightweight Android app tracking monthly UPI expenses with real-time spend overlays during UPI app usage. Published on the Play Store.</p><div class="tags"><span class="tag">Android</span><span class="tag">Java</span><span class="tag">Play Store</span></div><div class="proj-foot"><span class="proj-date">Jun — Jul 2025</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:8"><div class="tile-top"><span>P.08</span><span>2023 —</span></div><div class="tile-name">Smart Card Dealing Machine</div>
+          <div class="more"><p class="proj-body">Hardware machine for contract bridge — deals cards in any pre-defined order, replicates famous international games, enables post-game analysis. Built for a client.</p><div class="tags"><span class="tag">Mechanical</span><span class="tag">Electronics</span><span class="tag">Arduino</span></div><div class="proj-foot"><span class="proj-date">Sep 2023 — Present</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:9"><div class="tile-top"><span>P.09</span><span>2020</span></div><div class="tile-name">Amplimask</div>
+          <div class="more"><p class="proj-body">Wearable device with custom PCB that amplifies a speaker's muffled voice through a face mask. Custom casing clamps directly to the mask. Exhibited at IISc Pravega.</p><div class="tags"><span class="tag">PCB Design</span><span class="tag">Wearable</span><span class="tag">Audio</span></div><div class="proj-foot"><span class="proj-date">Feb — Apr 2020</span><span class="proj-award">IISc Pravega</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:10"><div class="tile-top"><span>P.10</span><span>2023</span></div><div class="tile-name">Persistence of Vision Web App</div>
+          <div class="more"><p class="proj-body">Browser-based POV wand clone — UI elements flicker like LEDs; move the device quickly and the text becomes readable. Physics in the browser, no libraries.</p><div class="tags"><span class="tag">HTML/CSS/JS</span><span class="tag">Animation</span></div><div class="proj-foot"><span class="proj-date">Mar — May 2023</span></div></div></div>
+        <div class="tile st" tabindex="0" style="--i:11"><div class="tile-top"><span>P.11</span><span>2026</span></div><div class="tile-name">Morph</div>
+          <div class="more"><p class="proj-body">Every website looks the same for everyone. So I built an AI-powered browser extension that restyles any site with a prompt. Make social DMs look like MS Teams (for obvious workplace reasons), match every site to your VSCode theme, hide Amazon sponsored results, kill YouTube Shorts. Your web, your rules.</p><div class="tags"><span class="tag">Browser Extension</span><span class="tag">AI</span><span class="tag">JavaScript</span><span class="tag">CSS</span></div><div class="proj-foot"><span class="proj-date">2026</span><span class="proj-award">Open Source</span></div></div></div>
+      </div>
+      <div class="detail st" style="--i:3" aria-live="polite"></div>
+    </div></div>
+  </section>
+
+  <!-- 03 AWARDS -->
+  <section class="pane" id="awards" data-slug="awards">
+    <div class="pane-head st"><span class="pane-num">(03)</span><h2 class="pane-title">Recognition &amp; <em>awards</em></h2><span class="pane-meta">8 distinctions</span></div>
+    <div class="pane-body"><div class="cards">
+      <div class="card st" style="--i:1"><span class="ach-idx">i.</span><div class="ach-name">Google Summer of Code — Contributor &amp; Mentor</div><div class="ach-sub">Contributor at MIT App Inventor (2024); now mentoring students as GSoC Mentor at Learning Unlimited. Both sides of the table.</div><span class="ach-pill">2024 / Active</span></div>
+      <div class="card st" style="--i:2"><span class="ach-idx">ii.</span><div class="ach-name">Chanakya UG Fellowship — IIT Roorkee</div><div class="ach-sub">Selected for a privacy-preserving edge AI device predicting crowd density using audio — no cameras, no internet, no compromise.</div><span class="ach-pill">2024–25</span></div>
+      <div class="card st" style="--i:3"><span class="ach-idx">iii.</span><div class="ach-name">MIT Kumbhathon — Selected Contributor</div><div class="ach-sub">Sonic Sense selected for deployment at Nashik's Kumbh Mela through this year-around buildathon by MIT and Maharashtra Government.</div><span class="ach-pill">2025</span></div>
+      <div class="card st" style="--i:4"><span class="ach-idx">iv.</span><div class="ach-name">Cisco Nasscom ThingQbator — Finalist</div><div class="ach-sub">Finalist in the virtual makerspace and startup pre-incubation competition focused on IoT and deep tech.</div><span class="ach-pill">2025</span></div>
+      <div class="card st" style="--i:5"><span class="ach-idx">v.</span><div class="ach-name">AtomQuest — Top 9 Nationally</div><div class="ach-sub">Top 9 home automation projects from 500+ applicants. Conducted by Atomberg × IIT Bombay Techfest.</div><span class="ach-pill">2024</span></div>
+      <div class="card st" style="--i:6"><span class="ach-idx">vi.</span><div class="ach-name">IIT Bombay Techfest — Young Inventor</div><div class="ach-sub">Top 10 finalists from 200+ applicants.</div><span class="ach-pill">2020</span></div>
+      <div class="card st" style="--i:7"><span class="ach-idx">vii.</span><div class="ach-name">Intinta Innovator — Telangana State Innovation Cell</div><div class="ach-sub">State-level competition recognising grassroots innovators across Telangana.</div><span class="ach-pill">2022</span></div>
+      <div class="card st" style="--i:8"><span class="ach-idx">viii.</span><div class="ach-name">IISc Pravega Exhibition</div><div class="ach-sub">Exhibited hardware projects at the Indian Institute of Science's Technical Fest.</div><span class="ach-pill">2022</span></div>
+    </div></div>
+  </section>
+
+  <!-- 04 TOOLKIT -->
+  <section class="pane" id="toolkit" data-slug="toolkit">
+    <div class="pane-head st"><span class="pane-num">(04)</span><h2 class="pane-title">Technical <em>toolkit</em></h2><span class="pane-meta">Languages · Platforms<br/>Hardware · Tools</span></div>
+    <div class="pane-body"><div class="skills">
+      <div class="skill-group st" style="--i:1"><div class="skill-head"><div class="skill-title">Languages</div><span class="skill-count">07</span></div><div class="chips"><span class="chip">Java</span><span class="chip">Rust</span><span class="chip">C / C++</span><span class="chip">JavaScript</span><span class="chip">HTML / CSS</span><span class="chip">Shell</span><span class="chip">SQL</span></div></div>
+      <div class="skill-group st" style="--i:2"><div class="skill-head"><div class="skill-title">Platforms</div><span class="skill-count">07</span></div><div class="chips"><span class="chip">Android</span><span class="chip">AWS ECS/Fargate</span><span class="chip">Docker</span><span class="chip">Neo4j</span><span class="chip">n8n</span><span class="chip">OpenEMS</span><span class="chip">Odoo ERP</span></div></div>
+      <div class="skill-group st" style="--i:3"><div class="skill-head"><div class="skill-title">Hardware</div><span class="skill-count">07</span></div><div class="chips"><span class="chip">Arduino</span><span class="chip">ESP32</span><span class="chip">RPi Pico</span><span class="chip">PCB Design</span><span class="chip">Sensor Integration</span><span class="chip">3D Printing</span><span class="chip">OpenCV</span></div></div>
+      <div class="skill-group st" style="--i:4"><div class="skill-head"><div class="skill-title">Tools</div><span class="skill-count">06</span></div><div class="chips"><span class="chip">Git / GitHub</span><span class="chip">AI / ML</span><span class="chip">Knowledge Graphs</span><span class="chip">MCP Servers</span><span class="chip">GWT / UiBinder</span><span class="chip">Data Structures</span></div></div>
+    </div></div>
+  </section>
+
+  <!-- 05 ABOUT -->
+  <section class="pane" id="about" data-slug="about">
+    <div class="pane-head st"><span class="pane-num">(05)</span><h2 class="pane-title">Beyond the <em>work</em></h2><span class="pane-meta">The person behind<br/>the builds</span></div>
+    <div class="pane-body"><div class="about">
+      <div class="st" style="--i:1">
+        <p class="about-text">I'm a builder — the kind who sees a problem and immediately starts sketching a solution on a PCB. That instinct started young, pulling apart electronics to see how they worked, and it's grown into open-source contributions, a non-profit, a patent, and a lot of hardware that exists in the real world.</p>
+        <p class="about-text">By day, I'm a <strong>Software Engineer I at Hewlett Packard Enterprise</strong>. I founded <strong>Yantra Commons</strong>, a non-profit that builds and open-sources hardware — because the best tools should be free to exist in the world. Outside the lab, I mentor the next generation through <strong>Google Summer of Code</strong> at Learning Unlimited.</p>
+        <p class="about-text">When I'm not building, I'm on the pickleball court — <strong>state-level player</strong>. Recently got a <strong>Bambu P1S</strong> and have been printing enclosures for my own projects. I also run a <strong>tech YouTube channel</strong> and spend weekends deep in electronics and robotics.</p>
+      </div>
+      <div class="hobbies">
+        <div class="hobby st" style="--i:2"><div class="hobby-icon">🏓</div><div class="hobby-name">Pickleball</div><div class="hobby-note">State-level player. Racquet sports are my reset button.</div></div>
+        <div class="hobby st" style="--i:3"><div class="hobby-icon">⚙️</div><div class="hobby-name">Electronics</div><div class="hobby-note">Weekend tinkering — circuits, sensors, mechanics.</div></div>
+        <div class="hobby st" style="--i:4"><div class="hobby-icon">🖨️</div><div class="hobby-name">3D Printing</div><div class="hobby-note">Bambu P1S. Making enclosures and custom parts.</div></div>
+        <div class="hobby st" style="--i:5"><div class="hobby-icon">📹</div><div class="hobby-name">YouTube</div><div class="hobby-note">Running a channel on builds, experiments, and tech.</div></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 06 CONTACT -->
+  <section class="pane" id="contact" data-slug="contact">
+    <div class="pane-head st"><span class="pane-num">(06)</span><h2 class="pane-title">Get in <em>touch</em></h2><span class="pane-meta">Let's build<br/>something real</span></div>
+    <div class="pane-body"><div class="contact">
+      <div class="st" style="--i:1">
+        <div class="contact-big">Let's<br/>build<br/><em class="grad">real.</em></div>
+        <p class="contact-sub">Open to interesting conversations — projects, open-source collabs, mentorship, or just something you're building that you think I'd find cool.</p>
+      </div>
+      <div class="links">
+        <a href="mailto:dvsv2004@gmail.com" class="link st" style="--i:2"><div class="cl-row"><span class="cl-type">Email</span><span class="cl-label">dvsv2004@gmail.com</span></div><span class="cl-arrow">↗</span></a>
+        <a href="https://www.linkedin.com/in/venkata-sai-vishwanath/" target="_blank" rel="noopener" class="link st" style="--i:3"><div class="cl-row"><span class="cl-type">LinkedIn</span><span class="cl-label">venkata-sai-vishwanath</span></div><span class="cl-arrow">↗</span></a>
+        <a href="https://github.com/Venkata-Sai-Vishwanath-robo" target="_blank" rel="noopener" class="link st" style="--i:4"><div class="cl-row"><span class="cl-type">GitHub</span><span class="cl-label">Venkata-Sai-Vishwanath-robo</span></div><span class="cl-arrow">↗</span></a>
+      </div>
+    </div></div>
+  </section>
+</div>
+
+<!-- BOTTOM BAR -->
+<footer class="bar bottom">
+  <div>© 2026 Venkata Sai Vishwanath Duggirala</div>
+  <div class="ticker" aria-label="Highlights"><div class="ticker-track">
     <span class="ticker-item"><b>HPE</b> Software Engineer I</span>
     <span class="ticker-item"><b>Yantra Commons</b> Founder</span>
     <span class="ticker-item"><b>GSoC</b> Contributor + Mentor</span>
@@ -398,187 +604,18 @@ footer{margin-top:140px;}
     <span class="ticker-item" aria-hidden="true"><b>MIT</b> Kumbhathon</span>
     <span class="ticker-item" aria-hidden="true"><b>AtomQuest</b> Top 9 / 500+</span>
     <span class="ticker-item" aria-hidden="true"><b>Pickleball</b> State Level</span>
-  </div>
-</div>
-
-<!-- EXPERIENCE -->
-<section id="experience" class="wrap">
-  <div class="sec-head rv">
-    <span class="sec-num" data-count="1">(01)</span>
-    <h2 class="sec-title">Where I've <em>worked</em></h2>
-    <span class="sec-meta">10 roles<br/>2022 – present</span>
-  </div>
-  <div class="xp-list">
-    <article class="xp-item glass current rv">
-      <div class="xp-left"><span class="xp-idx">01 / 10</span><span class="xp-period">2026 — Present</span><div class="xp-org">Hewlett Packard Enterprise</div></div>
-      <div class="xp-right">
-        <div class="xp-role">Software Engineer I <span class="badge"><span class="pulse"></span>Current</span></div>
-        <div class="xp-note">Joined as Software Engineer Intern in Mar 2026.</div>
-        <ul class="xp-bullets"><li>Developing a syslog pipeline library for Junos OS devices to generate and stream real-time log messages, improving observability across network infrastructure.</li><li>Building MCP servers to process and extend YANG annotations, enabling schema-driven network configuration and automation.</li></ul>
-        <div class="tags"><span class="tag">Junos OS</span><span class="tag">YANG</span><span class="tag">MCP</span><span class="tag">Syslog</span></div>
-      </div>
-    </article>
-    <article class="xp-item glass current rv">
-      <div class="xp-left"><span class="xp-idx">02 / 10</span><span class="xp-period">Ongoing</span><div class="xp-org">Yantra Commons</div></div>
-      <div class="xp-right">
-        <div class="xp-role">Founder <span class="badge"><span class="pulse"></span>Current</span></div>
-        <ul class="xp-bullets"><li>Founded a non-profit that designs and releases open-source hardware products anyone can build, modify, and distribute freely.</li><li>Because the best tools should be free to exist in the world.</li></ul>
-        <div class="tags"><span class="tag">Non-profit</span><span class="tag">Open Hardware</span><span class="tag">Founder</span></div>
-      </div>
-    </article>
-    <article class="xp-item glass rv">
-      <div class="xp-left"><span class="xp-idx">03 / 10</span><span class="xp-period">2026 — Present</span><div class="xp-org">Bitshala</div></div>
-      <div class="xp-right"><div class="xp-role">Bitcoin Dev/Design Fellow</div><ul class="xp-bullets"><li>Building Osundbox, an open-source ESP32 payment soundbox that confirms Lightning Network transactions via audio, using LNURL invoice fetching and GGWave broadcast, modeled on India's UPI soundbox POS category.</li><li>Engineering the full hardware-firmware stack (ST7735 TFT display, MAX98357A I2S DAC, on-device invoice handling) for sub-second contactless merchant payment confirmation without smartphone dependence.</li></ul><div class="tags"><span class="tag">Bitcoin</span><span class="tag">Lightning Network</span><span class="tag">ESP32</span><span class="tag">LNURL</span></div></div>
-    </article>
-    <article class="xp-item glass rv">
-      <div class="xp-left"><span class="xp-idx">04 / 10</span><span class="xp-period">Jan 2026 — Mar 2026</span><div class="xp-org">Unsiloed AI (YC F25)</div></div>
-      <div class="xp-right"><div class="xp-role">Software Engineer Intern</div><ul class="xp-bullets"><li>Integrated knowledge graph pipelines using Neo4j to structure and query extracted document data, enabling richer entity relationships in LLM-driven workflows.</li><li>Developed a custom n8n node to automate document ingestion and processing pipelines; improved developer documentation.</li></ul><div class="tags"><span class="tag">Neo4j</span><span class="tag">n8n</span><span class="tag">LLM Pipelines</span><span class="tag">Knowledge Graphs</span></div></div>
-    </article>
-    <article class="xp-item glass rv">
-      <div class="xp-left"><span class="xp-idx">05 / 10</span><span class="xp-period">Oct 2025 — Dec 2025</span><div class="xp-org">Energy IOT OpenSource</div></div>
-      <div class="xp-right"><div class="xp-role">Software Engineer Intern</div><ul class="xp-bullets"><li>Deployed a cloud-based microgrid management platform using OpenEMS, integrating Edge, Backend, and UI for real-time monitoring.</li><li>Containerized services with Docker, deployed on AWS ECS/Fargate; integrated Odoo with OpenEMS for scalable device management.</li></ul><div class="tags"><span class="tag">OpenEMS</span><span class="tag">Docker</span><span class="tag">AWS ECS</span><span class="tag">Odoo</span></div></div>
-    </article>
-    <article class="xp-item glass rv">
-      <div class="xp-left"><span class="xp-idx">06 / 10</span><span class="xp-period">Mar 2025 — Jun 2025</span><div class="xp-org">Linux Foundation Energy</div></div>
-      <div class="xp-right"><div class="xp-role">LFX Mentee</div><ul class="xp-bullets"><li>Upgraded Vert.x framework version across repositories; refactored Makefile scripts to reduce onboarding friction.</li><li>Developed and stabilized APIS repositories, enhancing resilience of P2P microgrid energy trading systems.</li></ul><div class="tags"><span class="tag">Vert.x</span><span class="tag">P2P Energy</span><span class="tag">Linux Foundation</span></div></div>
-    </article>
-    <article class="xp-item glass rv">
-      <div class="xp-left"><span class="xp-idx">07 / 10</span><span class="xp-period">Active</span><div class="xp-org">Learning Unlimited · GSoC</div></div>
-      <div class="xp-right"><div class="xp-role">Google Summer of Code Mentor</div><ul class="xp-bullets"><li>Mentoring the next generation of open-source contributors through Google Summer of Code — guiding students from first PR to shipped features.</li><li>Having been a GSoC contributor myself (MIT App Inventor, 2024), now on both sides of the table.</li></ul><div class="tags"><span class="tag">GSoC</span><span class="tag">Mentorship</span><span class="tag">Open Source</span></div></div>
-    </article>
-    <article class="xp-item glass rv">
-      <div class="xp-left"><span class="xp-idx">08 / 10</span><span class="xp-period">May 2024 — Sep 2024</span><div class="xp-org">Google Summer of Code · MIT App Inventor</div></div>
-      <div class="xp-right"><div class="xp-role">Google Summer of Code Contributor</div><ul class="xp-bullets"><li>Implemented comprehensive keyboard navigation across the site, enabling users with disabilities to interact fully with MIT App Inventor.</li><li>Transitioned the app-building interface from mouse-only to fully keyboard-accessible — impacting millions of users globally.</li></ul><div class="tags"><span class="tag">GWT</span><span class="tag">UiBinder</span><span class="tag">Accessibility</span><span class="tag">Java</span></div></div>
-    </article>
-    <article class="xp-item glass rv">
-      <div class="xp-left"><span class="xp-idx">09 / 10</span><span class="xp-period">2023 — 2024</span><div class="xp-org">ThinkRobotics</div></div>
-      <div class="xp-right"><div class="xp-role">Tech Content Curator</div><ul class="xp-bullets"><li>Curated and created technical content covering robotics, electronics, and embedded systems — translating complex hardware concepts into accessible material.</li><li>Developed tutorials bridging the gap between theory and hands-on hardware experimentation.</li></ul><div class="tags"><span class="tag">Robotics</span><span class="tag">Electronics</span><span class="tag">Technical Writing</span><span class="tag">Embedded Systems</span></div></div>
-    </article>
-    <article class="xp-item glass rv">
-      <div class="xp-left"><span class="xp-idx">10 / 10</span><span class="xp-period">Jan 2024 — Jul 2024</span><div class="xp-org">I-Hub Divya Sampark · IIT Roorkee</div></div>
-      <div class="xp-right"><div class="xp-role">Chanakya UG Fellow</div><ul class="xp-bullets"><li>Designed and built an IoT device using audio classification to predict crowd density — privacy-preserving, no cameras, no internet required.</li><li>Deployed real-time crowd estimation for stores and malls via mobile app. Selected for Kumbh Mela deployment via MIT Kumbhathon.</li></ul><div class="tags"><span class="tag">IoT</span><span class="tag">Audio ML</span><span class="tag">Edge AI</span><span class="tag">Android</span></div></div>
-    </article>
-  </div>
-</section>
-
-<!-- PROJECTS -->
-<section id="projects" class="wrap">
-  <div class="sec-head rv">
-    <span class="sec-num">(02)</span>
-    <h2 class="sec-title">Things I've <em>built</em></h2>
-    <span class="sec-meta">11 projects<br/>hardware + software + org</span>
-  </div>
-  <div class="proj-grid">
-    <article class="proj-card glass wide rv">
-      <div class="proj-top"><span class="proj-idx">P.01 — Featured</span><span class="proj-arrow">↗</span></div>
-      <div class="proj-name">Sonic Sense</div>
-      <div class="wave" id="wave" aria-hidden="true"></div>
-      <p class="proj-body">End-to-end IoT + Android system for crowd density prediction using audio classification. No cameras, no privacy compromise. Research grant from I-Hub DivyaSampark (Govt. of India × IIT Roorkee). Selected for deployment at Nashik's Kumbh Mela via MIT Kumbhathon.</p>
-      <div class="tags"><span class="tag">IoT</span><span class="tag">Arduino</span><span class="tag">Android</span><span class="tag">Audio ML</span><span class="tag">Edge AI</span></div>
-      <div class="proj-foot"><span class="proj-date">Dec 2023 — Jul 2024</span><span class="proj-award">Research Grant · IIT Roorkee × Govt. of India</span></div>
-    </article>
-    <article class="proj-card glass rv" style="--d:.08s"><div class="proj-top"><span class="proj-idx">P.02</span><span class="proj-arrow">↗</span></div><div class="proj-name">Yantra Commons</div><p class="proj-body">A non-profit I founded that designs and releases open-source hardware products anyone can build, modify, and distribute freely. Because the best tools should be free to exist in the world.</p><div class="tags"><span class="tag">Non-profit</span><span class="tag">Open Hardware</span><span class="tag">Founder</span></div><div class="proj-foot"><span class="proj-date">Ongoing</span><span class="proj-award">Open Source Org</span></div></article>
-    <article class="proj-card glass rv"><div class="proj-top"><span class="proj-idx">P.03</span><span class="proj-arrow">↗</span></div><div class="proj-name">Bump-to-Pay UPI</div><p class="proj-body">Digital payments, but faster. A bump-to-share UPI deeplink system — open the payment flow the instant two phones bump. No QR. No typing. Just bump.</p><div class="tags"><span class="tag">Android</span><span class="tag">NFC</span><span class="tag">UPI</span></div><div class="proj-foot"><span class="proj-date">2025</span></div></article>
-    <article class="proj-card glass rv" style="--d:.08s"><div class="proj-top"><span class="proj-idx">P.04</span><span class="proj-arrow">↗</span></div><div class="proj-name">ClawClick</div><p class="proj-body">A three-button programmable hardware controller for OpenClaw — turns repetitive multi-step actions into a single press. Built for speed. Custom hardware, real utility.</p><div class="tags"><span class="tag">Hardware</span><span class="tag">PCB</span><span class="tag">OpenClaw</span><span class="tag">Embedded</span></div><div class="proj-foot"><span class="proj-date">2025</span></div></article>
-    <article class="proj-card glass rv" style="--d:.16s"><div class="proj-top"><span class="proj-idx">P.05</span><span class="proj-arrow">↗</span></div><div class="proj-name">com-com</div><p class="proj-body">A smart Rust CLI for identifying, monitoring and managing Arduino and microcontroller COM/serial ports. VID/PID detection, real-time watch mode, nicknames, connection history, JSON/CSV export.</p><div class="tags"><span class="tag">Rust</span><span class="tag">CLI</span><span class="tag">Arduino</span><span class="tag">crates.io</span></div><div class="proj-foot"><span class="proj-date">2025</span><span class="proj-award">Open Source</span></div></article>
-    <article class="proj-card glass rv"><div class="proj-top"><span class="proj-idx">P.06</span><span class="proj-arrow">↗</span></div><div class="proj-name">AutoGate</div><p class="proj-body">IoT home automation device that snaps onto any door, opens and closes when a person stands in front, and supports remote lock/unlock via RF. Top 9 at AtomQuest, IIT Bombay Techfest.</p><div class="tags"><span class="tag">IoT</span><span class="tag">Arduino</span><span class="tag">RF</span><span class="tag">Sensors</span></div><div class="proj-foot"><span class="proj-date">Nov — Dec 2023</span><span class="proj-award">Top 9 · IIT Bombay</span></div></article>
-    <article class="proj-card glass rv" style="--d:.08s"><div class="proj-top"><span class="proj-idx">P.07</span><span class="proj-arrow">↗</span></div><div class="proj-name">UPI Budget Tracker</div><p class="proj-body">Lightweight Android app tracking monthly UPI expenses with real-time spend overlays during UPI app usage. Published on the Play Store.</p><div class="tags"><span class="tag">Android</span><span class="tag">Java</span><span class="tag">Play Store</span></div><div class="proj-foot"><span class="proj-date">Jun — Jul 2025</span></div></article>
-    <article class="proj-card glass rv" style="--d:.16s"><div class="proj-top"><span class="proj-idx">P.08</span><span class="proj-arrow">↗</span></div><div class="proj-name">Smart Card Dealing Machine</div><p class="proj-body">Hardware machine for contract bridge — deals cards in any pre-defined order, replicates famous international games, enables post-game analysis. Built for a client.</p><div class="tags"><span class="tag">Mechanical</span><span class="tag">Electronics</span><span class="tag">Arduino</span></div><div class="proj-foot"><span class="proj-date">Sep 2023 — Present</span></div></article>
-    <article class="proj-card glass rv"><div class="proj-top"><span class="proj-idx">P.09</span><span class="proj-arrow">↗</span></div><div class="proj-name">Amplimask</div><p class="proj-body">Wearable device with custom PCB that amplifies a speaker's muffled voice through a face mask. Custom casing clamps directly to the mask. Exhibited at IISc Pravega.</p><div class="tags"><span class="tag">PCB Design</span><span class="tag">Wearable</span><span class="tag">Audio</span></div><div class="proj-foot"><span class="proj-date">Feb — Apr 2020</span><span class="proj-award">IISc Pravega</span></div></article>
-    <article class="proj-card glass rv" style="--d:.08s"><div class="proj-top"><span class="proj-idx">P.10</span><span class="proj-arrow">↗</span></div><div class="proj-name">Persistence of Vision Web App</div><p class="proj-body">Browser-based POV wand clone — UI elements flicker like LEDs; move the device quickly and the text becomes readable. Physics in the browser, no libraries.</p><div class="tags"><span class="tag">HTML/CSS/JS</span><span class="tag">Animation</span></div><div class="proj-foot"><span class="proj-date">Mar — May 2023</span></div></article>
-    <article class="proj-card glass rv" style="--d:.16s"><div class="proj-top"><span class="proj-idx">P.11</span><span class="proj-arrow">↗</span></div><div class="proj-name">Morph</div><p class="proj-body">Every website looks the same for everyone. So I built an AI-powered browser extension that restyles any site with a prompt. Make social DMs look like MS Teams (for obvious workplace reasons), match every site to your VSCode theme, hide Amazon sponsored results, kill YouTube Shorts. Your web, your rules.</p><div class="tags"><span class="tag">Browser Extension</span><span class="tag">AI</span><span class="tag">JavaScript</span><span class="tag">CSS</span></div><div class="proj-foot"><span class="proj-date">2026</span><span class="proj-award">Open Source</span></div></article>
-  </div>
-</section>
-
-<!-- ACHIEVEMENTS -->
-<section id="achievements" class="wrap">
-  <div class="sec-head rv">
-    <span class="sec-num">(03)</span>
-    <h2 class="sec-title">Recognition &amp; <em>awards</em></h2>
-    <span class="sec-meta">8 distinctions</span>
-  </div>
-  <div class="ach-list">
-    <div class="ach-item rv"><span class="ach-idx">i.</span><div><div class="ach-name">Google Summer of Code — Contributor &amp; Mentor</div><div class="ach-sub">Contributor at MIT App Inventor (2024); now mentoring students as GSoC Mentor at Learning Unlimited. Both sides of the table.</div></div><span class="ach-pill">2024 / Active</span></div>
-    <div class="ach-item rv"><span class="ach-idx">ii.</span><div><div class="ach-name">Chanakya UG Fellowship — IIT Roorkee</div><div class="ach-sub">Selected for a privacy-preserving edge AI device predicting crowd density using audio — no cameras, no internet, no compromise.</div></div><span class="ach-pill">2024–25</span></div>
-    <div class="ach-item rv"><span class="ach-idx">iii.</span><div><div class="ach-name">MIT Kumbhathon — Selected Contributor</div><div class="ach-sub">Sonic Sense selected for deployment at Nashik's Kumbh Mela through this year-around buildathon by MIT and Maharashtra Government.</div></div><span class="ach-pill">2025</span></div>
-    <div class="ach-item rv"><span class="ach-idx">iv.</span><div><div class="ach-name">Cisco Nasscom ThingQbator — Finalist</div><div class="ach-sub">Finalist in the virtual makerspace and startup pre-incubation competition focused on IoT and deep tech.</div></div><span class="ach-pill">2025</span></div>
-    <div class="ach-item rv"><span class="ach-idx">v.</span><div><div class="ach-name">AtomQuest — Top 9 Nationally</div><div class="ach-sub">Top 9 home automation projects from 500+ applicants. Conducted by Atomberg × IIT Bombay Techfest.</div></div><span class="ach-pill">2024</span></div>
-    <div class="ach-item rv"><span class="ach-idx">vi.</span><div><div class="ach-name">IIT Bombay Techfest — Young Inventor</div><div class="ach-sub">Top 10 finalists from 200+ applicants.</div></div><span class="ach-pill">2020</span></div>
-    <div class="ach-item rv"><span class="ach-idx">vii.</span><div><div class="ach-name">Intinta Innovator — Telangana State Innovation Cell</div><div class="ach-sub">State-level competition recognising grassroots innovators across Telangana.</div></div><span class="ach-pill">2022</span></div>
-    <div class="ach-item rv"><span class="ach-idx">viii.</span><div><div class="ach-name">IISc Pravega Exhibition</div><div class="ach-sub">Exhibited hardware projects at the Indian Institute of Science's Technical Fest.</div></div><span class="ach-pill">2022</span></div>
-  </div>
-</section>
-
-<!-- SKILLS -->
-<section id="skills" class="wrap">
-  <div class="sec-head rv">
-    <span class="sec-num">(04)</span>
-    <h2 class="sec-title">Technical <em>toolkit</em></h2>
-    <span class="sec-meta">Languages · Platforms<br/>Hardware · Tools</span>
-  </div>
-  <div class="skills-grid">
-    <div class="skill-group glass rv"><div class="skill-head"><div class="skill-group-title">Languages</div><span class="skill-count">07</span></div><div class="chips"><span class="chip">Java</span><span class="chip">Rust</span><span class="chip">C / C++</span><span class="chip">JavaScript</span><span class="chip">HTML / CSS</span><span class="chip">Shell</span><span class="chip">SQL</span></div></div>
-    <div class="skill-group glass rv" style="--d:.08s"><div class="skill-head"><div class="skill-group-title">Platforms</div><span class="skill-count">07</span></div><div class="chips"><span class="chip">Android</span><span class="chip">AWS ECS/Fargate</span><span class="chip">Docker</span><span class="chip">Neo4j</span><span class="chip">n8n</span><span class="chip">OpenEMS</span><span class="chip">Odoo ERP</span></div></div>
-    <div class="skill-group glass rv"><div class="skill-head"><div class="skill-group-title">Hardware</div><span class="skill-count">07</span></div><div class="chips"><span class="chip">Arduino</span><span class="chip">ESP32</span><span class="chip">RPi Pico</span><span class="chip">PCB Design</span><span class="chip">Sensor Integration</span><span class="chip">3D Printing</span><span class="chip">OpenCV</span></div></div>
-    <div class="skill-group glass rv" style="--d:.08s"><div class="skill-head"><div class="skill-group-title">Tools</div><span class="skill-count">06</span></div><div class="chips"><span class="chip">Git / GitHub</span><span class="chip">AI / ML</span><span class="chip">Knowledge Graphs</span><span class="chip">MCP Servers</span><span class="chip">GWT / UiBinder</span><span class="chip">Data Structures</span></div></div>
-  </div>
-</section>
-
-<!-- ABOUT -->
-<section id="about" class="wrap">
-  <div class="sec-head rv">
-    <span class="sec-num">(05)</span>
-    <h2 class="sec-title">Beyond the <em>work</em></h2>
-    <span class="sec-meta">The person behind<br/>the builds</span>
-  </div>
-  <div class="about-body">
-    <div class="about-left glass rv">
-      <p class="about-text">I'm a builder — the kind who sees a problem and immediately starts sketching a solution on a PCB. That instinct started young, pulling apart electronics to see how they worked, and it's grown into open-source contributions, a non-profit, a patent, and a lot of hardware that exists in the real world.</p>
-      <p class="about-text">By day, I'm a <strong>Software Engineer I at Hewlett Packard Enterprise</strong>. I founded <strong>Yantra Commons</strong>, a non-profit that builds and open-sources hardware — because the best tools should be free to exist in the world. Outside the lab, I mentor the next generation through <strong>Google Summer of Code</strong> at Learning Unlimited.</p>
-      <p class="about-text">When I'm not building, I'm on the pickleball court — <strong>state-level player</strong>. Recently got a <strong>Bambu P1S</strong> and have been printing enclosures for my own projects. I also run a <strong>tech YouTube channel</strong> and spend weekends deep in electronics and robotics.</p>
-    </div>
-    <div class="about-right">
-      <div class="hobby glass rv"><div class="hobby-icon">🏓</div><div class="hobby-name">Pickleball</div><div class="hobby-note">State-level player. Racquet sports are my reset button.</div></div>
-      <div class="hobby glass rv" style="--d:.08s"><div class="hobby-icon">⚙️</div><div class="hobby-name">Electronics</div><div class="hobby-note">Weekend tinkering — circuits, sensors, mechanics.</div></div>
-      <div class="hobby glass rv"><div class="hobby-icon">🖨️</div><div class="hobby-name">3D Printing</div><div class="hobby-note">Bambu P1S. Making enclosures and custom parts.</div></div>
-      <div class="hobby glass rv" style="--d:.08s"><div class="hobby-icon">📹</div><div class="hobby-name">YouTube</div><div class="hobby-note">Running a channel on builds, experiments, and tech.</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section id="contact" class="wrap">
-  <div class="sec-head rv">
-    <span class="sec-num">(06)</span>
-    <h2 class="sec-title">Get in <em>touch</em></h2>
-    <span class="sec-meta">Let's build<br/>something real</span>
-  </div>
-  <div class="contact-body">
-    <div class="rv">
-      <div class="contact-big">Let's<br/>build<br/><em class="grad">real.</em></div>
-      <p class="contact-sub">Open to interesting conversations — projects, open-source collabs, mentorship, or just something you're building that you think I'd find cool.</p>
-    </div>
-    <div class="contact-right">
-      <a href="mailto:dvsv2004@gmail.com" class="contact-link glass rv"><div class="cl-row"><span class="cl-type">Email</span><span class="cl-label">dvsv2004@gmail.com</span></div><span class="cl-arrow">↗</span></a>
-      <a href="https://www.linkedin.com/in/venkata-sai-vishwanath/" target="_blank" rel="noopener" class="contact-link glass rv" style="--d:.08s"><div class="cl-row"><span class="cl-type">LinkedIn</span><span class="cl-label">venkata-sai-vishwanath</span></div><span class="cl-arrow">↗</span></a>
-      <a href="https://github.com/Venkata-Sai-Vishwanath-robo" target="_blank" rel="noopener" class="contact-link glass rv" style="--d:.16s"><div class="cl-row"><span class="cl-type">GitHub</span><span class="cl-label">Venkata-Sai-Vishwanath-robo</span></div><span class="cl-arrow">↗</span></a>
-    </div>
-  </div>
-</section>
-</main>
-
-<footer class="wrap">
-  <div class="foot">
-    <div>© 2026 Venkata Sai Vishwanath Duggirala</div>
-    <div>Designed &amp; built <span>✦</span> in India</div>
-  </div>
+  </div></div>
+  <div>Designed &amp; built <span class="c">✦</span> in India</div>
 </footer>
 
-<!-- ── UI INTERACTIONS ─────────────────────────────── -->
+<!-- ── UI ───────────────────────────────────────────── -->
 <script>
 (function(){
+  const S=window.__scene={shape:0,mode:'idle'};
   const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const compact=()=>innerWidth<=900||!fine;
+  const body=document.body;
 
   /* Cursor */
   if(fine){
@@ -586,106 +623,199 @@ footer{margin-top:140px;}
     const cur=document.getElementById('cur'),ring=document.getElementById('ring');
     let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
     addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;},{passive:true});
-    (function loop(){
-      rx+=(mx-rx)*.16;ry+=(my-ry)*.16;
-      cur.style.transform=`translate(${mx}px,${my}px)`;
-      ring.style.transform=`translate(${rx}px,${ry}px)`;
-      requestAnimationFrame(loop);
-    })();
-    document.querySelectorAll('a,.proj-card,.chip,.tag,.ach-item,.hobby').forEach(el=>{
-      el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
-      el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+    (function loop(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;
+      cur.style.transform=`translate(${mx}px,${my}px)`;ring.style.transform=`translate(${rx}px,${ry}px)`;
+      requestAnimationFrame(loop);})();
+    document.querySelectorAll('a,button,.row,.tile,.card,.chip,.tag,.hobby').forEach(el=>{
+      el.addEventListener('mouseenter',()=>body.classList.add('hov'));
+      el.addEventListener('mouseleave',()=>body.classList.remove('hov'));
     });
   }
 
-  /* Glare follow on glass cards */
-  document.querySelectorAll('.glass').forEach(el=>{
-    el.addEventListener('mousemove',e=>{
-      const r=el.getBoundingClientRect();
-      el.style.setProperty('--mx',(e.clientX-r.left)+'px');
-      el.style.setProperty('--my',(e.clientY-r.top)+'px');
-    });
-  });
-
-  /* 3D tilt on project cards */
+  /* Magnetic buttons */
   if(fine&&!reduce){
-    document.querySelectorAll('.proj-card').forEach(card=>{
-      card.addEventListener('mousemove',e=>{
-        const r=card.getBoundingClientRect();
-        const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-        card.style.transform=`rotateY(${x*9}deg) rotateX(${-y*7}deg) translateZ(6px)`;
-      });
-      card.addEventListener('mouseleave',()=>{card.style.transform='';});
-    });
-    /* Magnetic buttons */
-    document.querySelectorAll('.mag,.nav-logo').forEach(b=>{
-      b.addEventListener('mousemove',e=>{
-        const r=b.getBoundingClientRect();
-        b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.22}px,${(e.clientY-r.top-r.height/2)*.3}px)`;
-      });
+    document.querySelectorAll('.mag,.logo').forEach(b=>{
+      b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();
+        b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.22}px,${(e.clientY-r.top-r.height/2)*.3}px)`;});
       b.addEventListener('mouseleave',()=>{b.style.transform='';});
     });
   }
 
-  /* Text scramble on hover */
-  const CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@!%&';
-  function scramble(el,speed){
-    const orig=el.dataset.orig||el.textContent;el.dataset.orig=orig;
-    let it=0;clearInterval(el._sc);
-    el._sc=setInterval(()=>{
-      el.textContent=orig.split('').map((c,i)=>i<it||c===' '?orig[i]:CHARS[Math.random()*CHARS.length|0]).join('');
-      if(it>=orig.length){clearInterval(el._sc);el.textContent=orig;}
-      it+=speed;
-    },26);
+  /* Scramble */
+  const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@!%&';
+  function scramble(el,sp){
+    const o=el.dataset.orig||el.textContent;el.dataset.orig=o;let it=0;clearInterval(el._sc);
+    el._sc=setInterval(()=>{el.textContent=o.split('').map((c,i)=>i<it||c===' '?o[i]:CH[Math.random()*CH.length|0]).join('');
+      if(it>=o.length){clearInterval(el._sc);el.textContent=o;}it+=sp;},26);
   }
   if(!reduce){
-    document.querySelectorAll('.xp-org,.proj-name,.ach-name').forEach(el=>el.addEventListener('mouseenter',()=>scramble(el,.5)));
-    const name=document.getElementById('heroName');
-    const words=[...name.querySelectorAll('.word span')];
-    name.addEventListener('mouseenter',()=>words.forEach((w,i)=>setTimeout(()=>scramble(w,.6),i*120)));
+    const name=document.getElementById('heroName'),ws=[...name.querySelectorAll('.word span')];
+    name.addEventListener('mouseenter',()=>ws.forEach((w,i)=>setTimeout(()=>scramble(w,.6),i*120)));
+    document.querySelectorAll('.node-label').forEach(l=>l.closest('.node').addEventListener('mouseenter',()=>scramble(l,.45)));
   }
 
   /* Role cycler */
-  const words=[...document.querySelectorAll('#roleCycler .role-word')];
-  let ci=0;words[0].classList.add('active');
-  setInterval(()=>{
-    const prev=words[ci];ci=(ci+1)%words.length;const next=words[ci];
-    prev.classList.remove('active');prev.classList.add('exit');
-    setTimeout(()=>prev.classList.remove('exit'),700);
-    next.classList.toggle('blue',ci%3===0);next.classList.add('active');
-  },2200);
+  const roles=[...document.querySelectorAll('#roleCycler .role-word')];let ri=0;roles[0].classList.add('active');
+  setInterval(()=>{const p=roles[ri];ri=(ri+1)%roles.length;const n=roles[ri];
+    p.classList.remove('active');p.classList.add('exit');setTimeout(()=>p.classList.remove('exit'),700);
+    n.classList.toggle('blue',ri%3===0);n.classList.add('active');},2200);
 
-  /* Sonic Sense waveform */
-  const wave=document.getElementById('wave');
-  if(wave){
-    for(let i=0;i<64;i++){
-      const b=document.createElement('i');
-      const env=Math.sin(i/63*Math.PI);
-      b.style.setProperty('--h',(.2+env*.8*Math.random()+.1).toFixed(2));
-      b.style.animationDuration=(.6+Math.random()*.9).toFixed(2)+'s';
-      b.style.animationDelay=(-Math.random()*1.5).toFixed(2)+'s';
-      wave.appendChild(b);
-    }
+  /* ── Orbit layout + wires ── */
+  const orbit=document.getElementById('orbit'),svg=document.getElementById('wires');
+  const nodes=[...orbit.querySelectorAll('.node')];
+  const NS='http://www.w3.org/2000/svg';
+  const groups=nodes.map((n,i)=>{
+    const g=document.createElementNS(NS,'g');
+    const w=document.createElementNS(NS,'path');w.setAttribute('class','w');
+    const p=document.createElementNS(NS,'path');p.setAttribute('class','p');
+    p.style.animationDelay=(-i*.7)+'s';p.style.animationDuration=(3.2+i*.45)+'s';
+    g.append(w,p);svg.appendChild(g);return g;
+  });
+  function layout(){
+    if(compact()){nodes.forEach(n=>{n.style.left='';n.style.top='';});return;}
+    const W=innerWidth,H=innerHeight;
+    nodes.forEach(n=>{
+      const [fx,fy]=n.dataset.pos.split(',').map(Number);
+      const r=n.classList.contains('r');
+      const w=n.offsetWidth,h=n.offsetHeight;
+      n.style.left=(r?fx*W-w:fx*W)+'px';
+      n.style.top=(fy*H-h/2)+'px';
+    });
+    const cx=W/2,cy=H/2,R=Math.min(H*.36,W*.3);
+    nodes.forEach((n,i)=>{
+      const d=n.querySelector('.node-dot');
+      const x=n.offsetLeft+d.offsetLeft+d.offsetWidth/2,y=n.offsetTop+d.offsetTop+d.offsetHeight/2;
+      const ang=Math.atan2(y-cy,x-cx),tx=cx+Math.cos(ang)*R,ty=cy+Math.sin(ang)*R*.9;
+      const mx=x+(tx-x)*.55;
+      const dStr=`M${x},${y} C${mx},${y} ${mx},${ty} ${tx},${ty}`;
+      groups[i].querySelectorAll('path').forEach(p=>p.setAttribute('d',dStr));
+    });
+  }
+  addEventListener('resize',layout);
+  if(document.fonts)document.fonts.ready.then(layout);
+  layout();
+  setTimeout(()=>{layout();orbit.classList.add('live');},1300);
+
+  /* Parallax of orbit layer */
+  if(fine&&!reduce){
+    let tx=0,ty=0,cx=0,cy=0;
+    addEventListener('mousemove',e=>{tx=(e.clientX/innerWidth-.5)*-18;ty=(e.clientY/innerHeight-.5)*-12;},{passive:true});
+    (function par(){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;if(!compact())orbit.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(par);})();
   }
 
-  /* Reveal on scroll */
-  const io=new IntersectionObserver(es=>es.forEach(e=>{
-    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
-  }),{threshold:.08,rootMargin:'0px 0px -40px 0px'});
-  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+  /* ── Hover peek ── */
+  let leaveT;
+  function hot(i){
+    clearTimeout(leaveT);
+    nodes.forEach((n,k)=>n.classList.toggle('hot',k===i));
+    groups.forEach((g,k)=>g.classList.toggle('hot',k===i));
+    body.classList.add('peeking');
+    S.shape=i+1;S.mode='peek';
+  }
+  function cool(){
+    leaveT=setTimeout(()=>{
+      nodes.forEach(n=>n.classList.remove('hot'));groups.forEach(g=>g.classList.remove('hot'));
+      body.classList.remove('peeking');
+      if(!body.classList.contains('open')){S.shape=0;S.mode='idle';}
+    },140);
+  }
+  nodes.forEach((n,i)=>{
+    if(fine){
+      n.addEventListener('mouseenter',()=>hot(i));
+      n.addEventListener('mouseleave',cool);
+    }
+    n.addEventListener('focus',()=>{if(!compact())hot(i);});
+    n.addEventListener('blur',cool);
+    n.addEventListener('click',()=>open(i,n));
+  });
 
-  /* Nav active */
-  const navLinks=[...document.querySelectorAll('.nav-links a')];
-  const secs=navLinks.map(a=>document.querySelector(a.getAttribute('href')));
-  addEventListener('scroll',()=>{
-    let cur=-1;
-    secs.forEach((s,i)=>{if(s&&scrollY>=s.offsetTop-160)cur=i;});
-    navLinks.forEach((a,i)=>a.classList.toggle('active',i===cur));
-  },{passive:true});
+  /* ── Sheet ── */
+  const sheet=document.getElementById('sheet');
+  const panes=[...sheet.querySelectorAll('.pane')];
+  const dots=document.getElementById('dots');
+  panes.forEach((p,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Open '+p.dataset.slug);b.onclick=()=>show(i);dots.appendChild(b);});
+  let cur=-1,lastFocus=null;
+
+  function show(i){
+    cur=(i+panes.length)%panes.length;
+    panes.forEach((p,k)=>p.classList.toggle('on',k===cur));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+    S.shape=cur+1;
+    history.replaceState(null,'','#'+panes[cur].dataset.slug);
+    const first=panes[cur].querySelector('.row,.tile');
+    if(first&&!panes[cur].querySelector('.sel'))select(first);
+  }
+  function open(i,origin){
+    lastFocus=document.activeElement;
+    if(origin){const r=origin.getBoundingClientRect(),s=sheet.getBoundingClientRect();
+      sheet.style.setProperty('--ox',(r.left+r.width/2-(innerWidth-Math.min(1200,innerWidth-48))/2)+'px');
+      sheet.style.setProperty('--oy',(r.top+r.height/2-88)+'px');}
+    body.classList.remove('peeking');nodes.forEach(n=>n.classList.remove('hot'));groups.forEach(g=>g.classList.remove('hot'));
+    body.classList.add('open');S.mode='panel';
+    show(i);
+    setTimeout(()=>document.getElementById('close').focus({preventScroll:true}),60);
+  }
+  function close(){
+    if(!body.classList.contains('open'))return;
+    body.classList.remove('open');S.shape=0;S.mode='idle';cur=-1;
+    history.replaceState(null,'',location.pathname+location.search);
+    if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+  }
+  document.getElementById('close').onclick=close;
+  document.getElementById('prev').onclick=()=>show(cur-1);
+  document.getElementById('next').onclick=()=>show(cur+1);
+  document.getElementById('home').onclick=e=>{e.preventDefault();close();};
+  document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.open,b)));
+
+  addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Escape')close();
+    else if(/^[1-6]$/.test(e.key))open(+e.key-1,nodes[+e.key-1]);
+    else if(body.classList.contains('open')&&e.key==='ArrowRight')show(cur+1);
+    else if(body.classList.contains('open')&&e.key==='ArrowLeft')show(cur-1);
+  });
+
+  /* ── Master / detail ── */
+  function wave(){
+    const w=document.createElement('div');w.className='wave';w.setAttribute('aria-hidden','true');
+    for(let i=0;i<64;i++){const b=document.createElement('i'),env=Math.sin(i/63*Math.PI);
+      b.style.setProperty('--h',(.2+env*.8*Math.random()+.1).toFixed(2));
+      b.style.animationDuration=(.6+Math.random()*.9).toFixed(2)+'s';b.style.animationDelay=(-Math.random()*1.5).toFixed(2)+'s';w.appendChild(b);}
+    return w;
+  }
+  function select(el){
+    const pane=el.closest('.pane'),detail=pane.querySelector('.detail');
+    pane.querySelectorAll('.sel').forEach(s=>s.classList.remove('sel'));
+    el.classList.add('sel');
+    if(!detail)return;
+    let html='';
+    if(el.classList.contains('row')){
+      const org=el.querySelector('.row-org').textContent,role=el.querySelector('.row-role').textContent,per=el.querySelector('.row-period').textContent;
+      const badge=el.classList.contains('current')?'<span class="badge"><span class="pulse"></span>Current</span>':'';
+      html=`<div class="d-top">${per}<span>${String([...el.parentNode.children].indexOf(el)+1).padStart(2,'0')} / 10</span></div><div class="d-title">${org}</div><div class="d-role">${role} ${badge}</div>`;
+    }else{
+      const top=el.querySelectorAll('.tile-top span');
+      html=`<div class="d-top">${top[0].textContent}<span>${top[1].textContent}</span></div><div class="d-title">${el.querySelector('.tile-name').textContent}</div>`;
+    }
+    detail.innerHTML=html+el.querySelector('.more').innerHTML;
+    if(el.dataset.wave)detail.insertBefore(wave(),detail.children[2]);
+    detail.classList.remove('swap');void detail.offsetWidth;detail.classList.add('swap');
+  }
+  document.querySelectorAll('.row,.tile').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{if(!compact())select(el);});
+    el.addEventListener('focus',()=>{if(!compact())select(el);});
+    el.addEventListener('click',()=>{if(compact())el.classList.toggle('open');else select(el);});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'&&compact())el.classList.toggle('open');});
+  });
+
+  /* Deep link */
+  const slugs=panes.map(p=>p.dataset.slug);
+  const h=location.hash.slice(1);
+  if(slugs.includes(h))setTimeout(()=>open(slugs.indexOf(h)),400);
 })();
 </script>
 
-<!-- ── THREE.JS SCENE ──────────────────────────────── -->
+<!-- ── THREE.JS ─────────────────────────────────────── -->
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
@@ -693,20 +823,17 @@ footer{margin-top:140px;}
 import * as THREE from 'three';
 
 const canvas=document.getElementById('gl');
+const S=window.__scene||{shape:0,mode:'idle'};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile=innerWidth<760||matchMedia('(pointer:coarse)').matches;
 
 let renderer;
-try{
-  renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'high-performance'});
-}catch(e){
-  document.documentElement.classList.add('no-gl');
-}
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'high-performance'});}
+catch(e){document.documentElement.classList.add('no-gl');}
 
 if(renderer){
   renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
   renderer.setClearColor(0x000000,0);
-
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);
   camera.position.set(0,0,9);
@@ -717,46 +844,34 @@ if(renderer){
   const v3=new THREE.Vector3();
   const set=(arr,i,x,y,z)=>{arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z;};
 
-  /* 0 — CORE: a breathing sphere of signal */
+  /* 0 — core sphere */
   function shapeSphere(){
     const a=new Float32Array(N*3),G=Math.PI*(3-Math.sqrt(5)),surf=Math.floor(N*.8);
     for(let i=0;i<N;i++){
-      if(i<surf){
-        const y=1-2*(i+.5)/surf,r=Math.sqrt(1-y*y),t=i*G,rad=2.35+gauss()*.02;
-        set(a,i,Math.cos(t)*r*rad,y*rad,Math.sin(t)*r*rad);
-      }else{
-        v3.set(gauss(),gauss(),gauss()).normalize().multiplyScalar(.5+R()*1.4);
-        set(a,i,v3.x,v3.y,v3.z);
-      }
+      if(i<surf){const y=1-2*(i+.5)/surf,r=Math.sqrt(1-y*y),t=i*G,rad=2.35+gauss()*.02;set(a,i,Math.cos(t)*r*rad,y*rad,Math.sin(t)*r*rad);}
+      else{v3.set(gauss(),gauss(),gauss()).normalize().multiplyScalar(.5+R()*1.4);set(a,i,v3.x,v3.y,v3.z);}
     }
     return a;
   }
-  /* 1 — WORK: a double-helix data stream */
+  /* 1 — work: double helix */
   function shapeHelix(){
     const a=new Float32Array(N*3),L=13,rot=new THREE.Euler(.2,0,.32);
     for(let i=0;i<N;i++){
       const q=R();let x,y,z;
-      if(q<.7){
-        x=(R()-.5)*L;const s=R()<.5?0:Math.PI,ang=x*.85+s;
-        y=Math.cos(ang)*1.3+gauss()*.05;z=Math.sin(ang)*1.3+gauss()*.05;
-      }else if(q<.88){
-        const k=Math.floor(R()*44);x=(k/43-.5)*L;const ang=x*.85,t=R()*2-1;
-        y=Math.cos(ang)*1.3*t;z=Math.sin(ang)*1.3*t;
-      }else{
-        x=(R()-.5)*L*1.2;y=gauss()*1.4;z=gauss()*1.4;
-      }
+      if(q<.7){x=(R()-.5)*L;const s=R()<.5?0:Math.PI,ang=x*.85+s;y=Math.cos(ang)*1.3+gauss()*.05;z=Math.sin(ang)*1.3+gauss()*.05;}
+      else if(q<.88){const k=Math.floor(R()*44);x=(k/43-.5)*L;const ang=x*.85,t=R()*2-1;y=Math.cos(ang)*1.3*t;z=Math.sin(ang)*1.3*t;}
+      else{x=(R()-.5)*L*1.2;y=gauss()*1.4;z=gauss()*1.4;}
       v3.set(x,y,z).applyEuler(rot);set(a,i,v3.x,v3.y,v3.z);
     }
     return a;
   }
-  /* 2 — PROJECTS: a circuit board with traces, pads and a chip */
+  /* 2 — projects: circuit board */
   function shapePCB(){
     const a=new Float32Array(N*3),W=8.4,H=5.4,g=.22,segs=[],pads=[];
     const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
     for(let t=0;t<120;t++){
       let x=Math.round((R()-.5)*W/g)*g,y=Math.round((R()-.5)*H/g)*g,d=Math.floor(R()*8);
-      pads.push([x,y]);
-      const steps=3+Math.floor(R()*7);
+      pads.push([x,y]);const steps=3+Math.floor(R()*7);
       for(let s=0;s<steps;s++){
         if(R()<.45)d=(d+(R()<.5?1:7))%8;
         const len=(1+Math.floor(R()*5))*g,nx=x+dirs[d][0]*len,ny=y+dirs[d][1]*len;
@@ -765,128 +880,94 @@ if(renderer){
       }
       pads.push([x,y]);
     }
-    const lens=segs.map(s=>Math.hypot(s[2]-s[0],s[3]-s[1]));
-    const cum=[];lens.reduce((acc,l,i)=>(cum[i]=acc+l),0);const total=cum[cum.length-1];
-    const pick=()=>{const r=R()*total;let lo=0,hi=cum.length-1;while(lo<hi){const m=(lo+hi)>>1;cum[m]<r?lo=m+1:hi=m;}return segs[lo];};
+    const cum=[];let acc=0;segs.forEach((s,i)=>{acc+=Math.hypot(s[2]-s[0],s[3]-s[1]);cum[i]=acc;});
+    const pick=()=>{const r=R()*acc;let lo=0,hi=cum.length-1;while(lo<hi){const m=(lo+hi)>>1;cum[m]<r?lo=m+1:hi=m;}return segs[lo];};
     const tilt=-1.0,c=Math.cos(tilt),s=Math.sin(tilt);
     for(let i=0;i<N;i++){
       const q=R();let bx,by;
       if(q<.66){const sg=pick(),t=R();bx=sg[0]+(sg[2]-sg[0])*t;by=sg[1]+(sg[3]-sg[1])*t;}
       else if(q<.8){const p=pads[Math.floor(R()*pads.length)],an=R()*Math.PI*2,rr=.07+R()*.03;bx=p[0]+Math.cos(an)*rr;by=p[1]+Math.sin(an)*rr;}
-      else if(q<.92){
-        const e=R()*4,t=R()*2-1,h=.85;
+      else if(q<.92){const e=R()*4,t=R()*2-1,h=.85;
         if(e<1){bx=t*h;by=h;}else if(e<2){bx=t*h;by=-h;}else if(e<3){bx=h;by=t*h;}else{bx=-h;by=t*h;}
-        if(R()<.35){bx*=R();by*=R();}
-      }else{
-        const side=Math.floor(R()*4),k=Math.floor(R()*9),off=(k/8-.5)*1.5,l=.85+R()*.3;
-        if(side===0){bx=off;by=l;}else if(side===1){bx=off;by=-l;}else if(side===2){bx=l;by=off;}else{bx=-l;by=off;}
-      }
-      const z=gauss()*.01;
-      set(a,i,bx,by*c-z*s,by*s+z*c);
+        if(R()<.35){bx*=R();by*=R();}}
+      else{const side=Math.floor(R()*4),k=Math.floor(R()*9),off=(k/8-.5)*1.5,l=.85+R()*.3;
+        if(side===0){bx=off;by=l;}else if(side===1){bx=off;by=-l;}else if(side===2){bx=l;by=off;}else{bx=-l;by=off;}}
+      const z=gauss()*.01;set(a,i,bx,by*c-z*s,by*s+z*c);
     }
     return a;
   }
-  /* 3 — AWARDS: gyroscope orbits */
+  /* 3 — awards: gyroscope orbits */
   function shapeRings(){
     const a=new Float32Array(N*3);
     const rings=[[2.7,new THREE.Euler(1.25,0,.2)],[2.15,new THREE.Euler(.35,0,-.95)],[1.6,new THREE.Euler(-.7,.4,.6)]];
     for(let i=0;i<N;i++){
-      const q=R();
-      if(q<.88){
-        const [rad,eu]=rings[Math.floor(R()*3)],an=R()*Math.PI*2,rr=rad+gauss()*.035;
-        v3.set(Math.cos(an)*rr,gauss()*.025,Math.sin(an)*rr).applyEuler(eu);
-      }else{
-        v3.set(gauss(),gauss(),gauss()).multiplyScalar(.32);
-      }
+      if(R()<.88){const [rad,eu]=rings[Math.floor(R()*3)],an=R()*Math.PI*2,rr=rad+gauss()*.035;v3.set(Math.cos(an)*rr,gauss()*.025,Math.sin(an)*rr).applyEuler(eu);}
+      else v3.set(gauss(),gauss(),gauss()).multiplyScalar(.32);
       set(a,i,v3.x,v3.y,v3.z);
     }
     return a;
   }
-  /* 4 — TOOLKIT: a yantra — nested sacred polyhedra */
+  /* 4 — toolkit: yantra polyhedra */
   function shapeYantra(){
     const a=new Float32Array(N*3);
-    const edgeSets=[
-      [new THREE.IcosahedronGeometry(2.55,0),.42],
-      [new THREE.OctahedronGeometry(1.7,0),.24],
-      [new THREE.TetrahedronGeometry(.95,0),.12]
-    ].map(([geo,w])=>{const e=new THREE.EdgesGeometry(geo).attributes.position.array;geo.dispose();return [e,w];});
+    const sets=[[new THREE.IcosahedronGeometry(2.55,0),.42],[new THREE.OctahedronGeometry(1.7,0),.24],[new THREE.TetrahedronGeometry(.95,0),.12]]
+      .map(([geo,w])=>{const e=new THREE.EdgesGeometry(geo).attributes.position.array;geo.dispose();return [e,w];});
     for(let i=0;i<N;i++){
       let q=R(),done=false;
-      for(const [e,w] of edgeSets){
-        if(q<w){
-          const n=e.length/6,k=Math.floor(R()*n)*6,t=R(),j=gauss()*.018;
+      for(const [e,w] of sets){
+        if(q<w){const n=e.length/6,k=Math.floor(R()*n)*6,t=R(),j=gauss()*.018;
           if(R()<.1){const vt=R()<.5?0:3;set(a,i,e[k+vt]+gauss()*.05,e[k+vt+1]+gauss()*.05,e[k+vt+2]+gauss()*.05);}
           else set(a,i,e[k]+(e[k+3]-e[k])*t+j,e[k+1]+(e[k+4]-e[k+1])*t+j,e[k+2]+(e[k+5]-e[k+2])*t+j);
-          done=true;break;
-        }
+          done=true;break;}
         q-=w;
       }
-      if(!done){
-        const an=R()*Math.PI*2,rr=3.25+gauss()*.02;
-        if(R()<.5)set(a,i,Math.cos(an)*rr,Math.sin(an)*rr,0);
-        else set(a,i,Math.cos(an)*rr,0,Math.sin(an)*rr);
-      }
+      if(!done){const an=R()*Math.PI*2,rr=3.25+gauss()*.02;
+        if(R()<.5)set(a,i,Math.cos(an)*rr,Math.sin(an)*rr,0);else set(a,i,Math.cos(an)*rr,0,Math.sin(an)*rr);}
     }
     return a;
   }
-  /* 5 — ABOUT: a spiral galaxy */
+  /* 5 — about: galaxy */
   function shapeGalaxy(){
     const a=new Float32Array(N*3),eu=new THREE.Euler(1.0,0,.25);
     for(let i=0;i<N;i++){
-      if(R()<.14){v3.set(gauss()*.45,gauss()*.22,gauss()*.45);}
-      else{
-        const arm=Math.floor(R()*3),r=.25+Math.pow(R(),.6)*4.3,
-              an=arm*Math.PI*2/3+r*1.15+gauss()*.22/(r*.3+.4),sp=gauss()*.12*(1+r*.15);
-        v3.set(Math.cos(an)*r+sp,gauss()*.1*(1.3-r/4.5),Math.sin(an)*r+sp);
-      }
+      if(R()<.14)v3.set(gauss()*.45,gauss()*.22,gauss()*.45);
+      else{const arm=Math.floor(R()*3),r=.25+Math.pow(R(),.6)*4.3,an=arm*Math.PI*2/3+r*1.15+gauss()*.22/(r*.3+.4),sp=gauss()*.12*(1+r*.15);
+        v3.set(Math.cos(an)*r+sp,gauss()*.1*(1.3-r/4.5),Math.sin(an)*r+sp);}
       v3.applyEuler(eu);set(a,i,v3.x,v3.y,v3.z);
     }
     return a;
   }
-  /* 6 — CONTACT: a horizon of waves */
+  /* 6 — contact: wave horizon */
   function shapeTerrain(){
     const a=new Float32Array(N*3),gs=.36;
     for(let i=0;i<N;i++){
       let x=(R()-.5)*17,z=-6.5+R()*9.5;
       if(R()<.5)x=Math.round(x/gs)*gs;else z=Math.round(z/gs)*gs;
-      const y=-2.1+.42*Math.sin(x*.65+z*.3)*Math.cos(z*.8)+.2*Math.sin(x*1.8-z*1.3);
-      set(a,i,x,y,z);
+      set(a,i,x,-2.1+.42*Math.sin(x*.65+z*.3)*Math.cos(z*.8)+.2*Math.sin(x*1.8-z*1.3),z);
     }
     return a;
   }
 
   const shapes=[shapeSphere(),shapeHelix(),shapePCB(),shapeRings(),shapeYantra(),shapeGalaxy(),shapeTerrain()];
+  const cur=new Float32Array(shapes[0]),vel=new Float32Array(N*3),kArr=new Float32Array(N);
   const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(shapes[0],3));
-  shapes.forEach((s,i)=>geo.setAttribute('s'+i,new THREE.BufferAttribute(s,3)));
+  const posAttr=new THREE.BufferAttribute(cur,3);posAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position',posAttr);
   const rnd=new Float32Array(N),size=new Float32Array(N);
-  for(let i=0;i<N;i++){rnd[i]=R();size[i]=R()<.025?2.6+R()*1.6:.5+R()*.9;}
+  for(let i=0;i<N;i++){rnd[i]=R();size[i]=R()<.025?2.6+R()*1.6:.5+R()*.9;kArr[i]=.012+R()*.03;}
   geo.setAttribute('aRand',new THREE.BufferAttribute(rnd,1));
   geo.setAttribute('aSize',new THREE.BufferAttribute(size,1));
 
-  const uniforms={
-    uTime:{value:0},uProgress:{value:0},uPixel:{value:1},uSize:{value:mobile?30:26},
-    uMouse:{value:new THREE.Vector3(99,99,0)},uMouseStr:{value:0},uOpacity:{value:1}
-  };
+  const uniforms={uTime:{value:0},uPixel:{value:1},uSize:{value:mobile?30:26},
+    uMouse:{value:new THREE.Vector3(99,99,0)},uMouseStr:{value:0},uOpacity:{value:1},uEnergy:{value:0}};
   const mat=new THREE.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
     vertexShader:`
-      attribute vec3 s0;attribute vec3 s1;attribute vec3 s2;attribute vec3 s3;attribute vec3 s4;attribute vec3 s5;attribute vec3 s6;
       attribute float aRand;attribute float aSize;
-      uniform float uTime,uProgress,uPixel,uSize,uMouseStr;uniform vec3 uMouse;
+      uniform float uTime,uPixel,uSize,uMouseStr,uEnergy;uniform vec3 uMouse;
       varying vec3 vColor;varying float vAlpha;
-      vec3 pick(int i){
-        if(i<=0)return s0;if(i==1)return s1;if(i==2)return s2;if(i==3)return s3;if(i==4)return s4;if(i==5)return s5;return s6;
-      }
       void main(){
-        float p=clamp(uProgress,0.,6.);
-        int i=int(floor(p));float f=p-float(i);
-        float ff=clamp(f*1.6-aRand*.6,0.,1.);ff=ff*ff*(3.-2.*ff);
-        vec3 pos=mix(pick(i),pick(min(i+1,6)),ff);
-        float mid=sin(ff*3.14159);
-        pos+=normalize(pos+vec3(.001))*mid*(.5+aRand*1.1);
-        pos.y+=mid*sin(aRand*40.+uTime)*.3;
-        float t=uTime*.55;
+        vec3 pos=position;float t=uTime*.55;
         pos+=vec3(sin(t+aRand*40.+pos.y*1.3),cos(t*.9+aRand*30.+pos.x*1.1),sin(t*.7+aRand*20.+pos.z*1.2))*.045*(.4+aRand);
         vec4 world=modelMatrix*vec4(pos,1.);
         vec2 d=world.xy-uMouse.xy;float dist=length(d);
@@ -894,117 +975,89 @@ if(renderer){
         world.xy+=normalize(d+.0001)*push*.7;world.z+=push*.5;
         vec4 mv=viewMatrix*world;
         gl_Position=projectionMatrix*mv;
-        gl_PointSize=uSize*aSize*uPixel/-mv.z;
+        gl_PointSize=uSize*aSize*uPixel*(1.+uEnergy*.35)/-mv.z;
         vec3 copper=vec3(1.,.58,.28),ivory=vec3(.96,.92,.86),ember=vec3(1.,.36,.12);
         vColor=mix(ivory,copper,smoothstep(.45,.65,aRand));
         vColor=mix(vColor,ember,step(.93,aRand)*.8);
-        vColor=mix(vColor,vec3(1.,.85,.6),push);
+        vColor=mix(vColor,vec3(1.,.8,.55),clamp(push+uEnergy*.4,0.,1.));
         vAlpha=(.45+.55*fract(aRand*7.31))*(.7+.3*sin(uTime*1.7+aRand*60.));
         vAlpha*=smoothstep(17.,5.,-mv.z);
-        vAlpha+=push*.4;
+        vAlpha+=push*.4+uEnergy*.25;
       }`,
     fragmentShader:`
       uniform float uOpacity;varying vec3 vColor;varying float vAlpha;
       void main(){
-        float d=length(gl_PointCoord-.5);
-        float a=pow(smoothstep(.5,0.,d),1.7);
+        float d=length(gl_PointCoord-.5);float a=pow(smoothstep(.5,0.,d),1.7);
         if(a<.01)discard;
         gl_FragColor=vec4(vColor,a*vAlpha*uOpacity);
       }`
   });
-  const points=new THREE.Points(geo,mat);
-  points.frustumCulled=false;
-  const group=new THREE.Group();
-  group.add(points);
-  scene.add(group);
+  const points=new THREE.Points(geo,mat);points.frustumCulled=false;
+  const group=new THREE.Group();group.add(points);scene.add(group);
 
-  /* Ambient dust for depth */
   const DN=mobile?700:1800,dpos=new Float32Array(DN*3);
   for(let i=0;i<DN;i++)set(dpos,i,(R()-.5)*34,(R()-.5)*24,-12+R()*18);
   const dgeo=new THREE.BufferGeometry();dgeo.setAttribute('position',new THREE.BufferAttribute(dpos,3));
   const dust=new THREE.Points(dgeo,new THREE.PointsMaterial({color:0xf2ede5,size:.03,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));
   scene.add(dust);
 
-  /* Scroll → morph progress */
-  const ids=['top','experience','projects','achievements','skills','about','contact'];
-  let anchors=[];
-  const computeAnchors=()=>{anchors=ids.map(id=>{const el=document.getElementById(id);return el?el.getBoundingClientRect().top+scrollY:0;});anchors[0]=0;};
-  const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-  function targetProgress(){
-    const y=scrollY+innerHeight*.55;
-    for(let k=anchors.length-1;k>=0;k--){
-      if(y>=anchors[k]){
-        if(k===anchors.length-1)return k;
-        const t=(y-anchors[k])/(anchors[k+1]-anchors[k]);
-        return k+ss(.72,1,t);
-      }
-    }
-    return 0;
-  }
-
-  /* Pointer */
-  const ndc=new THREE.Vector2(0,0),smooth=new THREE.Vector2(0,0),mouseW=new THREE.Vector3();
+  const ndc=new THREE.Vector2(),smooth=new THREE.Vector2(),mouseW=new THREE.Vector3(),tmp=new THREE.Vector3();
   let lastMove=-10;
   addEventListener('pointermove',e=>{ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);lastMove=performance.now()/1000;},{passive:true});
-  const tmp=new THREE.Vector3();
-  function pointerWorld(){
-    tmp.set(ndc.x,ndc.y,.5).unproject(camera).sub(camera.position).normalize();
-    const t=-camera.position.z/tmp.z;
-    mouseW.copy(camera.position).addScaledVector(tmp,t);
-  }
 
   function resize(){
-    const w=innerWidth,h=innerHeight;
-    renderer.setSize(w,h,false);
-    camera.aspect=w/h;camera.updateProjectionMatrix();
-    uniforms.uPixel.value=renderer.getPixelRatio()*h/800;
-    computeAnchors();
+    renderer.setSize(innerWidth,innerHeight,false);
+    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+    uniforms.uPixel.value=renderer.getPixelRatio()*innerHeight/800;
   }
-  addEventListener('resize',resize);
-  addEventListener('load',computeAnchors);
-  if(document.fonts)document.fonts.ready.then(computeAnchors);
-  resize();
+  addEventListener('resize',resize);resize();
 
-  const spin=[.12,.07,.09,.14,.16,.08,.02];
+  const spin=[.1,.07,.09,.14,.16,.08,.02];
   const clock=new THREE.Clock();
-  let prog=targetProgress(),rotY=0;
+  let rotY=0,lastShape=0,energy=0;
   canvas.classList.add('ready');
 
   function frame(){
-    const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-    const speed=reduce?.15:1;
-    uniforms.uTime.value=t*speed;
+    const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,sp=reduce?.15:1;
+    uniforms.uTime.value=t*sp;
 
-    prog+=(targetProgress()-prog)*Math.min(1,dt*3.2);
-    uniforms.uProgress.value=prog;
+    /* spring morph toward the active shape */
+    const si=Math.max(0,Math.min(6,S.shape|0));
+    if(si!==lastShape){lastShape=si;energy=1;}
+    const tgt=shapes[si],f=Math.min(dt*60,3),damp=Math.pow(.84,f);
+    for(let i=0,j=0;i<N;i++){
+      const k=kArr[i]*f*(reduce?3:1);
+      for(let c=0;c<3;c++,j++){
+        vel[j]=vel[j]*damp+(tgt[j]-cur[j])*k;
+        cur[j]+=vel[j]*f*(reduce?.5:1);
+      }
+    }
+    posAttr.needsUpdate=true;
+    energy+=(0-energy)*Math.min(1,dt*1.6);
+    uniforms.uEnergy.value=energy;
 
-    const wide=innerWidth>1000;
-    const heroW=Math.max(0,1-prog);
-    const heroX=wide?2.5:0,heroY=wide?0:(mobile?.6:.3);
-    group.position.x+=((heroX*heroW)-group.position.x)*Math.min(1,dt*3);
-    group.position.y+=((heroY*heroW)-group.position.y)*Math.min(1,dt*3);
-    const sc=wide?1:.78;
-    group.scale.setScalar(group.scale.x+(sc-group.scale.x)*Math.min(1,dt*3));
+    /* framing */
+    const panel=S.mode==='panel',peek=S.mode==='peek';
+    const sc=(innerWidth>1000?1:.72)*(panel?1.18:1)*(mobile&&!panel?.85:1);
+    group.scale.setScalar(group.scale.x+(sc-group.scale.x)*Math.min(1,dt*2.5));
+    const py=mobile&&!panel?.9:0;
+    group.position.y+=(py-group.position.y)*Math.min(1,dt*2.5);
+    const op=panel?.5:(peek?1.15:.9);
+    uniforms.uOpacity.value+=(op-uniforms.uOpacity.value)*Math.min(1,dt*3);
 
-    const si=Math.min(6,Math.round(prog));
-    rotY+=dt*spin[si]*speed;
+    rotY+=dt*spin[si]*sp*(peek?1.6:1);
     smooth.lerp(ndc,Math.min(1,dt*2.5));
     group.rotation.y=rotY+smooth.x*.35;
     group.rotation.x=-smooth.y*.22;
 
-    pointerWorld();
+    tmp.set(ndc.x,ndc.y,.5).unproject(camera).sub(camera.position).normalize();
+    mouseW.copy(camera.position).addScaledVector(tmp,-camera.position.z/tmp.z);
     uniforms.uMouse.value.lerp(mouseW,Math.min(1,dt*8));
-    const active=(t-lastMove)<1.6&&!mobile?1:0;
+    const active=(t-lastMove)<1.6&&!mobile&&!panel?1:0;
     uniforms.uMouseStr.value+=(active-uniforms.uMouseStr.value)*Math.min(1,dt*3);
 
-    // dim the field a touch while reading dense sections
-    const dimTarget=prog<.6?1:.72;
-    uniforms.uOpacity.value+=(dimTarget-uniforms.uOpacity.value)*Math.min(1,dt*2);
-
-    dust.rotation.y=t*.006*speed;
-    dust.position.y=scrollY*.0015;
-    camera.position.x=smooth.x*.25;camera.position.y=smooth.y*.18;
-    camera.lookAt(0,0,0);
+    dust.rotation.y=t*.006*sp;
+    camera.position.x=smooth.x*.25;camera.position.y=smooth.y*.18;camera.lookAt(0,0,0);
 
     renderer.render(scene,camera);
     requestAnimationFrame(frame);
